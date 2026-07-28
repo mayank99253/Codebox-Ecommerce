@@ -1,0 +1,45 @@
+// create your server
+
+import express from "express"
+import { authRouter } from "./routes/auth.route.js";
+import cookieParser from "cookie-parser"
+import morgan from "morgan"
+import cors from "cors"
+import passport from "passport"
+import {Strategy as GoogleStrategy} from 'passport-google-oauth20'
+import {Strategy as FacebookStrategy} from 'passport-facebook'
+import { ENV } from "./config/env.js";
+
+export const app = express()
+
+app.use(passport.initialize())
+passport.use(new GoogleStrategy({
+    clientID: ENV.GOOGLE_CLIENT_ID,
+    clientSecret :ENV.GOOGLE_CLIENT_SECRET,
+    callbackURL : '/api/auth/v1/google/callback'
+},(accessToken, refreshToken, profile, done) =>{
+    return done(null, profile)
+}))
+
+passport.use(new FacebookStrategy({
+    clientID: ENV.FACEBOOK_APP_ID,
+    clientSecret: ENV.FACEBOOK_APP_SECRET,
+    callbackURL: "http://localhost:3000/api/auth/v1/facebook/callback",
+    profileFields: ["id", "displayName", "emails", "name"]
+  },
+  function(accessToken, refreshToken, profile, cb) {
+    return cb(null , profile)
+  }
+));
+app.use(express.json()); // help to recieve the input from body
+app.use(cookieParser())
+app.use(morgan('dev'))
+
+app.use(cors({
+    origin: ["http://localhost:5173"],
+    credentials: true,
+    methods: ["POST", 'GET', 'PATCH', 'DELETE'],
+    allowedHeaders : ['Content-Type', 'Authorization', 'X-Requested-With']
+}))
+
+app.use("/api/auth/v1", authRouter)
