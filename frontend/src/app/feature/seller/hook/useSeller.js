@@ -44,7 +44,6 @@ export const useSeller = ()=>{
             dispatch(setSeller(data));
             return data;
         } catch (error) {
-            toast.error(error);
             dispatch(setError(error))
         }finally{
             dispatch(setIsLoading(false))

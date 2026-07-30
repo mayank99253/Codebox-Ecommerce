@@ -10,6 +10,7 @@ import {Strategy as GoogleStrategy} from 'passport-google-oauth20'
 import {Strategy as FacebookStrategy} from 'passport-facebook'
 import { ENV } from "./config/env.js";
 import { sellerRouter } from "./routes/seller.route.js";
+import { productRouter } from "./routes/product.route.js";
 
 export const app = express()
 
@@ -43,5 +44,6 @@ app.use(cors({
     allowedHeaders : ['Content-Type', 'Authorization', 'X-Requested-With']
 }))
 
-app.use("/api/auth/v1", authRouter)
-app.use("/api/seller/v1", sellerRouter)
+app.use("/api/auth/v1", authRouter);
+app.use("/api/seller/v1", sellerRouter);
+app.use("/api/product/v1", productRouter);

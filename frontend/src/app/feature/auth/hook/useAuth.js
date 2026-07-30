@@ -63,7 +63,6 @@ export const useAuth = ()=>{
             dispatch(setUser(data));
             return data
         }catch (error) {
-            toast.error(error.response?.message || "Failed To Get User, Please Login....")
             dispatch(setError(error.response?.message))
         }finally{
             dispatch(setLoading(false))
