@@ -4,6 +4,7 @@ import { validationError } from "../errors/validationError.js"
 import { loginValidator, registerValidator } from "../validators/auth.validator.js"
 import { protectedRoute } from "../middlewares/auth.middleware.js"
 import passport from "passport"
+
 export const authRouter = express.Router()
 
 authRouter.post('/register', registerValidator, validationError, registerController);

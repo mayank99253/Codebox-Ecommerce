@@ -31,7 +31,16 @@ const userSchema = new mongoose.Schema({
         enum: ["local", "google"],
         default: 'local'
     },
-    googleId: { type: String , unique: true ,sparse: true} // for filtering google users
+    googleId: { type: String , unique: true ,sparse: true}, // for filtering google users
+    phoneVerified : {type : Boolean , default : false},
+    emailOtp: {
+        type :String
+    },
+    emailOtpExpiry: Date,
+    emailVerified : {
+        type :Boolean,
+        default :false
+    },
 });
 
 userSchema.pre("save", async function () {

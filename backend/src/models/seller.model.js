@@ -1,21 +1,25 @@
 import mongoose from "mongoose";
- 
+
 
 const sellerSchema = new mongoose.Schema({
-    seller : {
-        type : mongoose.Schema.Types.ObjectId,
-        ref :"user",
-        required : true,
+    seller: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "user",
+        required: true,
     },
-    desciption : {
-        type : String
+    brandName: { type: String, required: true },
+    description: {
+        type: String
     },
-    profile: {
-        type : String,
+    profileImage: {
+        type: String,
     },
-    bannerImage : {
-        type : String
-    }
+    bannerImage: {
+        type: String
+    },
+    productCount: {
+        type: String
+    },
 })
 
-export const sellerModel = mongoose.model('seller',sellerSchema);
+export const sellerModel = mongoose.model('seller', sellerSchema);
