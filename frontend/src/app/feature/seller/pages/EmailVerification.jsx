@@ -2,14 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Mail, KeyRound, ArrowRight, CheckCircle2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useSeller } from '../hook/useSeller';
 import { useSelector } from 'react-redux';
-import {useNavigate} from "react-router-dom"
 
 export default function EmailVerification() {
 
     const { handleVerifyEmail, handleVerifyOtp } = useSeller()
-    const {isLoading} = useSelector((state)=> state.seller)
+    const { isLoading } = useSelector((state) => state.seller)
 
-    const navigate = useNavigate()
     // Step 1: 'email' | Step 2: 'otp'
     const [step, setStep] = useState('email');
     const [email, setEmail] = useState('');
@@ -45,8 +43,8 @@ export default function EmailVerification() {
             return;
         }
 
-        await handleVerifyEmail(email)
-        setStep('otp')
+        const verified = await handleVerifyEmail(email)
+        if (verified) { setStep('otp') }
     };
 
     // Handle individual OTP input changes
@@ -90,9 +88,11 @@ export default function EmailVerification() {
             setErrorMessage('Please enter the complete 6-digit OTP.');
             return;
         }
-        await handleVerifyOtp(fullOtp)
+        const isVerified = await handleVerifyOtp(fullOtp);
 
-        window.location.href = '/seller-register';
+        if (isVerified) {
+            window.location.href = '/seller-register';
+        }
     };
 
     // Handle Resend OTP
@@ -101,7 +101,7 @@ export default function EmailVerification() {
 
         setErrorMessage('');
         setSuccessMessage('');
-        
+
     };
 
     return (
@@ -176,7 +176,7 @@ export default function EmailVerification() {
 
                 {/* STEP 2: OTP Verification Form */}
                 {step === 'otp' && (
-                    <form onSubmit={handleVerifyOtp} className="space-y-6">
+                    <form onSubmit={handleVerifyOtpSubmit} className="space-y-6">
                         <div>
                             <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-3 text-center">
                                 6-Digit Security Code
@@ -199,7 +199,6 @@ export default function EmailVerification() {
 
                         <button
                             type="submit"
-                            onClick={handleVerifyOtpSubmit}
                             disabled={isLoading || otp.join('').length < 6}
                             className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
 

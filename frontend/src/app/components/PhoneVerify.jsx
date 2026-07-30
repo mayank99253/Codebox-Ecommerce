@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { Phone, KeyRound, Send, CheckCircle2, ShieldCheck } from "lucide-react";
-import { useSeller } from "../feature/seller/hook/useSeller";
+// import { useSeller } from "../feature/seller/hook/useSeller";
 
 const PhoneVerify = () => {
     const [phone, setPhone] = useState("");
@@ -10,7 +10,7 @@ const PhoneVerify = () => {
     const [confirmationResult, setConfirmationResult] = useState(null);
     const [step, setStep] = useState("phone");
 
-    const { handleVerifyPhone } = useSeller()
+    // const { handleVerifyPhone } = useSeller()
 
     const setupRecaptcha = () => {
         if (!window.recaptchaVerifier) {
@@ -40,7 +40,7 @@ const PhoneVerify = () => {
             const idToken = await result.user.getIdToken();
 
             // backend ko bhejo verification ke liye
-            await handleVerifyPhone(idToken)
+            // await handleVerifyPhone(idToken)
 
             console.log("Verified:", res.data);
         } catch (error) {
