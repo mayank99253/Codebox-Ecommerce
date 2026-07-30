@@ -9,6 +9,7 @@ import passport from "passport"
 import {Strategy as GoogleStrategy} from 'passport-google-oauth20'
 import {Strategy as FacebookStrategy} from 'passport-facebook'
 import { ENV } from "./config/env.js";
+import { sellerRouter } from "./routes/seller.route.js";
 
 export const app = express()
 
@@ -31,7 +32,7 @@ passport.use(new FacebookStrategy({
     return cb(null , profile)
   }
 ));
-app.use(express.json()); // help to recieve the input from body
+app.use(express.json({limit: '20mb'})); // help to recieve the input from body
 app.use(cookieParser())
 app.use(morgan('dev'))
 
@@ -43,3 +44,4 @@ app.use(cors({
 }))
 
 app.use("/api/auth/v1", authRouter)
+app.use("/api/seller/v1", sellerRouter)

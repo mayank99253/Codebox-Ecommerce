@@ -9,7 +9,7 @@ export const protectedRoute = async (req, res, next) => {
         if (!refreshToken) return errorHandle(res, 401, "Unauthorized Access Denied")
         const decoded = await jwt.verify(refreshToken, ENV.JWT_SECRET);
         if (!decoded) return errorHandle(res, 401, "Unauthorized Access Denied")
-        const user = await userModel.findOne(decoded._id);
+        const user = await userModel.findOne({_id : decoded.userId});
         if (!user) return errorHandle(res, 401, "Unauthorized Access Denied")
         req.user = user
         next()
