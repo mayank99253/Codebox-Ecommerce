@@ -21,7 +21,7 @@ export const useProduct = () => {
             dispatch(setLoading(false))
         }
     }
-
+    
     const handleGetAllProduct = useCallback(async () => {
         try {
             dispatch(setLoading(true));
@@ -36,9 +36,36 @@ export const useProduct = () => {
             dispatch(setLoading(false))
         }
     }, [dispatch])
-
+    
+    const handleUpdateProduct = async (formData) => {
+        try {
+            dispatch(setLoading(true));
+            dispatch(setError(null));
+           
+        } catch (error) {
+            toast.error(error);
+            dispatch(setError(error));
+        } finally {
+            dispatch(setLoading(false))
+        }
+    }
+    const getProductById = async (formData) => {
+        try {
+            dispatch(setLoading(true));
+            dispatch(setError(null));
+           
+        } catch (error) {
+            toast.error(error);
+            dispatch(setError(error));
+        } finally {
+            dispatch(setLoading(false))
+        }
+    }
     return {
         handleCreateProduct,
         handleGetAllProduct,
+
+        getProductById , handleUpdateProduct 
+
     }
 }

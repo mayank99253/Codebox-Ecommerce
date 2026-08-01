@@ -20,6 +20,6 @@ const sellerSchema = new mongoose.Schema({
     productCount: {
         type: String
     },
-})
+} , {timestamps: true})
 
 export const sellerModel = mongoose.model('seller', sellerSchema);

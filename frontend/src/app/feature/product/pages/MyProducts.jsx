@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
     Search,
@@ -7,30 +7,46 @@ import {
     MoreVertical,
     Edit,
     Trash2,
-    Eye,
+    Layers,
     Code2,
-    Sparkles,
-    Download,
-    ExternalLink,
-    ChevronLeft,
-    ChevronRight,
-    DollarSign
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useProduct } from '../hook/useProduct';
 
-
 export default function MyProducts() {
-    const { allProduct } = useSelector((s) => s.product)
+    const { allProduct } = useSelector((s) => s.product);
 
-    const { handleGetAllProduct } = useProduct()
+    const { handleGetAllProduct } = useProduct();
     useEffect(() => {
-        handleGetAllProduct()
-    }, [handleGetAllProduct])
-    console.log(allProduct)
-    // const [products, setProducts] = useState(allProduct);
+        handleGetAllProduct();
+    }, [handleGetAllProduct]);
+
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
+    
+    // State to track which product dropdown menu is active
+    const [openDropdownId, setOpenDropdownId] = useState(null);
+
+    // Close dropdown on outside click
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (!event.target.closest('.action-menu-container')) {
+                setOpenDropdownId(null);
+            }
+        };
+        document.addEventListener('click', handleClickOutside);
+        return () => document.removeEventListener('click', handleClickOutside);
+    }, []);
+
+    const toggleDropdown = (productId) => {
+        setOpenDropdownId(prev => prev === productId ? null : productId);
+    };
+
+    const handleDelete = (productId) => {
+        setOpenDropdownId(null);
+        // Add your custom delete handler logic here
+        console.log('Delete product with ID:', productId);
+    };
 
     // Filter products based on search & category
     const filteredProducts = allProduct.filter((product) => {
@@ -54,14 +70,6 @@ export default function MyProducts() {
                         Manage your full-stack templates, scripts, and software listings.
                     </p>
                 </div>
-
-                <Link
-                    to="/create-product"
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all w-fit"
-                >
-                    <Plus className="w-4 h-4" />
-                    List New Codebase
-                </Link>
             </div>
 
             {/* Filter and Search Bar */}
@@ -97,8 +105,8 @@ export default function MyProducts() {
 
             {/* Product List Table / Grid Container */}
             {filteredProducts.length > 0 ? (
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm">
+                    <div className="overflow-x-visible">
                         <table className="w-full text-left text-sm text-slate-600">
                             <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-400 border-b border-slate-200">
                                 <tr>
@@ -111,68 +119,105 @@ export default function MyProducts() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                                {filteredProducts.map((product) => (
-                                    <tr key={product.id} className="hover:bg-slate-50/80 transition-colors">
-                                        {/* Product Name & Image */}
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <img
-                                                    src={product.coverImage}
-                                                    alt={product.title}
-                                                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
-                                                />
-                                                <div className="max-w-xs sm:max-w-md">
-                                                    <p className="font-bold text-slate-900 truncate hover:text-indigo-600 transition-colors cursor-pointer">
-                                                        {product.title}
-                                                    </p>
-                                                    <p className="text-xs text-slate-500 truncate mt-0.5">
-                                                        {product.description}
-                                                    </p>
+                                {filteredProducts.map((product) => {
+                                    const productId = product._id || product.id;
+                                    return (
+                                        <tr key={productId} className="hover:bg-slate-50/80 transition-colors">
+                                            {/* Product Name & Image */}
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <img
+                                                        src={product.coverImage}
+                                                        alt={product.title}
+                                                        className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
+                                                    />
+                                                    <div className="max-w-xs sm:max-w-md">
+                                                        <p className="font-bold text-slate-900 truncate hover:text-indigo-600 transition-colors cursor-pointer">
+                                                            {product.title}
+                                                        </p>
+                                                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                                                            {product.description}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
+                                            </td>
 
-                                        {/* Category Tag */}
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                                                <Code2 className="w-3 h-3 text-slate-500" />
-                                                {product.category}
-                                            </span>
-                                        </td>
+                                            {/* Category Tag */}
+                                            <td className="px-6 py-4">
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                                                    <Code2 className="w-3 h-3 text-slate-500" />
+                                                    {product.category}
+                                                </span>
+                                            </td>
 
-                                        {/* Price */}
-                                        <td className="px-6 py-4 font-bold text-slate-900">
-                                            ${product.price?.amount}
-                                        </td>
+                                            {/* Price */}
+                                            <td className="px-6 py-4 font-bold text-slate-900">
+                                                ${product.price?.amount}
+                                            </td>
 
-                                        {/* Sales Count */}
-                                        <td className="px-6 py-4">
-                                            <span className="font-semibold text-slate-800">{product.sales}</span>
-                                            <span className="text-xs text-slate-400 block">downloads</span>
-                                        </td>
+                                            {/* Sales Count */}
+                                            <td className="px-6 py-4">
+                                                <span className="font-semibold text-slate-800">{product.sales}</span>
+                                                <span className="text-xs text-slate-400 block">downloads</span>
+                                            </td>
 
-                                        {/* Status Badge */}
-                                        <td className="px-6 py-4">
-                                            <span
-                                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${product.status === 'Active'
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-amber-100 text-amber-800'
-                                                    }`}
-                                            >
-                                                {product.status}
-                                            </span>
-                                        </td>
+                                            {/* Status Badge */}
+                                            <td className="px-6 py-4">
+                                                <span
+                                                    className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${product.hasVariants === true
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : 'bg-amber-100 text-amber-800'
+                                                        }`}
+                                                >
+                                                    {product.hasVariants ? "Active" : "Deactive"}
+                                                </span>
+                                            </td>
 
-                                        {/* Action Menu */}
-                                        <td className="px-6 py-4 text-right relative">
-                                            <button
-                                                className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
-                                            >
-                                                <MoreVertical className="w-4 h-4" />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
+                                            {/* Action Menu Dropdown */}
+                                            <td className="px-6 py-4 text-right relative">
+                                                <div className="inline-block text-left action-menu-container">
+                                                    <button
+                                                        onClick={() => toggleDropdown(productId)}
+                                                        className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                                                    >
+                                                        <MoreVertical className="w-4 h-4" />
+                                                    </button>
+
+                                                    {openDropdownId === productId && (
+                                                        <div className="absolute right-6 mt-1 w-44 bg-white rounded-xl shadow-lg border border-slate-200 z-50 py-1 text-left">
+                                                            {/* 1. Edit Product */}
+                                                            <Link
+                                                                to={`/dashboard/edit-details/${productId}`}
+                                                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+                                                            >
+                                                                <Edit className="w-3.5 h-3.5" />
+                                                                Edit Product
+                                                            </Link>
+
+                                                            {/* 2. Add Variants */}
+                                                            <Link
+                                                                to={`/dashboard/add-variants/${productId}`}
+                                                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+                                                            >
+                                                                <Layers className="w-3.5 h-3.5" />
+                                                                Add Variants
+                                                            </Link>
+
+                                                            {/* 3. Delete Product */}
+                                                            <button
+                                                                onClick={() => handleDelete(productId)}
+                                                                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors border-t border-slate-100"
+                                                            >
+                                                                <Trash2 className="w-3.5 h-3.5" />
+                                                                Delete Product
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>

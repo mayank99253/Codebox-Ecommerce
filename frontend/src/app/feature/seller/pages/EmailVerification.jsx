@@ -2,11 +2,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Mail, KeyRound, ArrowRight, CheckCircle2, RefreshCw, AlertCircle } from 'lucide-react';
 import { useSeller } from '../hook/useSeller';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 export default function EmailVerification() {
 
     const { handleVerifyEmail, handleVerifyOtp } = useSeller()
     const { isLoading } = useSelector((state) => state.seller)
+
+    const navigate = useNavigate();
 
     // Step 1: 'email' | Step 2: 'otp'
     const [step, setStep] = useState('email');
@@ -88,10 +91,10 @@ export default function EmailVerification() {
             setErrorMessage('Please enter the complete 6-digit OTP.');
             return;
         }
-        const isVerified = await handleVerifyOtp(fullOtp);
+        const res = await handleVerifyOtp(fullOtp);
 
-        if (isVerified) {
-            window.location.href = '/seller-register';
+        if (res) {
+            navigate('/seller-register');
         }
     };
 

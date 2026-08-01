@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Upload,
   Code2,
@@ -19,6 +19,7 @@ export default function CreateProductPage() {
   const {handleCreateProduct} = useProduct()
   const {loading} = useSelector((s)=> s.product)
 
+  const navigate = useNavigate();
   const [product, setProduct] = useState({
     title: '',
     description: '',
@@ -55,8 +56,8 @@ export default function CreateProductPage() {
       formData.append('coverImageFile', coverImage);
     }
 
-    const created = await handleCreateProduct(formData)
-    if (created) window.location.href = '/dashboard'
+    const res = await handleCreateProduct(formData)
+    if (res) navigate('/dashboard')
 
   };
 

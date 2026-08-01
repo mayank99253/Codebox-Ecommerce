@@ -17,10 +17,10 @@ export default function Dashboard() {
 
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { path: '/dashboard/products', label: 'My Products', icon: Package },
-    { path: '/dashboard/orders', label: 'Orders', icon: ShoppingCart },
-    { path: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
-    { path: '/dashboard/settings', label: 'Store Settings', icon: Settings },
+    { path: 'products', label: 'My Products', icon: Package },
+    { path: 'orders', label: 'Orders', icon: ShoppingCart },
+    { path: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { path: 'settings', label: 'Store Settings', icon: Settings },
   ];
 
   return (

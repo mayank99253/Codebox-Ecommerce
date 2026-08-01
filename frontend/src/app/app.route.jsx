@@ -12,6 +12,8 @@ import MyProducts from "./feature/product/pages/MyProducts";
 import Settings from "./components/pages/Settings";
 import Analytics from "./components/pages/Analytics";
 import Orders from "./components/pages/Orders";
+import AddVariants from "./feature/variant/page/AddVariant";
+import EditProduct from "./feature/variant/page/EditProduct";
 
 export const router = (user , seller) => createBrowserRouter([
     {
@@ -40,29 +42,16 @@ export const router = (user , seller) => createBrowserRouter([
     },
     
     {
-    path: '/dashboard',
-    // Protect route if needed: check if seller exists
-    element: seller ? <Dashboard /> : <Navigate to="/login" replace />,
-    children: [
-      {
-        index: true, // Default view when accessing /dashboard directly
-        element: <DashboardOverview />
-      },
-      {
-        path : '/dashboard/products', // Default view when accessing /dashboard directly
-        element: <MyProducts />
-      },
-      {
-        path : '/dashboard/orders', // Default view when accessing /dashboard directly
-        element: <Orders />
-      },
-      {
-        path : '/dashboard/analytics', // Default view when accessing /dashboard directly
-        element: <Analytics />
-      },
-      {
-        path : '/dashboard/settings', // Default view when accessing /dashboard directly
-        element: <Settings />
-      },
-    ]}
+  path: '/dashboard',
+  element: seller ? <Dashboard /> : <Navigate to="/login" replace />,
+  children: [
+    { index: true, element: <DashboardOverview /> },
+    { path: 'products', element: <MyProducts /> },
+    { path: 'orders', element: <Orders /> },
+    { path: 'analytics', element: <Analytics /> },
+    { path: 'settings', element: <Settings /> },
+    { path: 'add-variants/:productId', element: <AddVariants /> },
+    { path: 'edit-details/:productId', element: <EditProduct /> },
+  ]
+}
 ]) 
