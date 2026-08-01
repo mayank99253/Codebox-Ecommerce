@@ -12,8 +12,13 @@ import {
   Clock,
   Truck
 } from 'lucide-react';
+import { useSelector } from 'react-redux';
 
 export default function DashboardOverview() {
+
+  const {user} = useSelector((s)=> s.auth)
+
+
   const stats = [
     { title: 'Total Revenue', value: '$12,480.00', change: '+14.2%', isPositive: true, icon: DollarSign, color: 'bg-emerald-50 text-emerald-600' },
     { title: 'Total Orders', value: '384', change: '+8.1%', isPositive: true, icon: ShoppingCart, color: 'bg-indigo-50 text-indigo-600' },
@@ -47,7 +52,7 @@ export default function DashboardOverview() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/60">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Seller Dashboard</h2>
-          <p className="text-slate-500 text-sm mt-0.5">Welcome back, Jane! Here's what's happening with your store today.</p>
+          <p className="text-slate-500 text-sm mt-0.5">Welcome back, {user.fullname}! Here's what's happening with your store today.</p>
         </div>
         <span className="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg w-fit">
           Last updated: Just now

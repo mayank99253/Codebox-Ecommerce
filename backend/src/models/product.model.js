@@ -16,8 +16,9 @@ const productSchema = new mongoose.Schema({
     },
     price: {
         amount: {
-            type: String,
-            required: true
+            type: Number,
+            required: true,
+            min : [0 , 'Amount Can Not Be Nagative']
         },
         currency: {
             type: String,
@@ -27,14 +28,14 @@ const productSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        enum: ['Full Stack', 'Frontend', 'Backend'],
-        default: 'Others'
+        enum: ['Full Stack', 'Frontend', 'Backend',"Other"],
+        default: 'Other'
     },
-    status: { type: Boolean, default: false },
+    hasVariants : { type: Boolean, default: false },
     coverImage: {
         type: String,
         required: true
     }
-});
+} ,{timestamps: true});
 
 export const productModel = mongoose.model('product', productSchema)

@@ -12,11 +12,15 @@ import {
 } from 'lucide-react';
 import { useSeller } from '../hook/useSeller.js';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 export default function SellerRegistration() {
 
     const { handleSellerRegister } = useSeller()
     const { isSellerSigning ,loading  , seller} = useSelector((state) => state.seller)
+
+    const navigate = useNavigate();
+
     // Form State
     const [brandName, setBrandName] = useState('');
     const [description, setDescription] = useState('');
@@ -82,9 +86,9 @@ export default function SellerRegistration() {
         formData.append('profileImageBuffer', profileImage);
         formData.append('bannerImageBuffer', bannerImage);
 
-        await handleSellerRegister(formData)
-
-        window.location.href = '/';
+        const res = await handleSellerRegister(formData)
+        if(res) navigate('/dashboard')
+        
 
     };
 
