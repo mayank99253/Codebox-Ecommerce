@@ -14,8 +14,9 @@ import Analytics from "./components/pages/Analytics";
 import Orders from "./components/pages/Orders";
 import AddVariants from "./feature/variant/page/AddVariant";
 import EditProduct from "./feature/variant/page/EditProduct";
+import ProductDetailPage from "./feature/feature/pages/ProductDetail";
 
-export const router = (user , seller) => createBrowserRouter([
+export const router = (user, seller) => createBrowserRouter([
     {
         path: '/login',
         element: user ? <Navigate to="/" replace /> : <Login />
@@ -30,28 +31,32 @@ export const router = (user , seller) => createBrowserRouter([
     },
     {
         path: '/become-seller',
-        element: user?.emailVerified ? <EmailVerification/> : <Navigate to="/seller-register" replace />
+        element: user?.emailVerified ? <EmailVerification /> : <Navigate to="/seller-register" replace />
     },
     {
         path: '/seller-register',
-        element: user?.emailVerified ? <SellerRegistration /> : <Navigate to='/become-seller'replace /> 
+        element: user?.emailVerified ? <SellerRegistration /> : <Navigate to='/become-seller' replace />
     },
     {
         path: '/create-product',
-        element: seller ? <CreateProductPage /> : <Navigate to='/become-seller'replace /> 
+        element: seller ? <CreateProductPage /> : <Navigate to='/become-seller' replace />
     },
-    
+
     {
-  path: '/dashboard',
-  element: seller ? <Dashboard /> : <Navigate to="/login" replace />,
-  children: [
-    { index: true, element: <DashboardOverview /> },
-    { path: 'products', element: <MyProducts /> },
-    { path: 'orders', element: <Orders /> },
-    { path: 'analytics', element: <Analytics /> },
-    { path: 'settings', element: <Settings /> },
-    { path: 'add-variants/:productId', element: <AddVariants /> },
-    { path: 'edit-details/:productId', element: <EditProduct /> },
-  ]
-}
+        path: '/dashboard',
+        element: seller ? <Dashboard /> : <Navigate to="/login" replace />,
+        children: [
+            { index: true, element: <DashboardOverview /> },
+            { path: 'products', element: <MyProducts /> },
+            { path: 'orders', element: <Orders /> },
+            { path: 'analytics', element: <Analytics /> },
+            { path: 'settings', element: <Settings /> },
+            { path: 'add-variants/:productId', element: <AddVariants /> },
+            { path: 'edit-details/:productId', element: <EditProduct /> },
+        ]
+    },
+    {
+        path: '/product/:productId',
+        element: <ProductDetailPage />
+    }
 ]) 
