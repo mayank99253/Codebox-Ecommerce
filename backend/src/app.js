@@ -12,6 +12,7 @@ import { ENV } from "./config/env.js";
 import { sellerRouter } from "./routes/seller.route.js";
 import { productRouter } from "./routes/product.route.js";
 import { variantRouter } from "./routes/variant.route.js";
+import { featureRouter } from "./routes/feature.route.js";
 
 export const app = express()
 
@@ -34,7 +35,7 @@ passport.use(new FacebookStrategy({
     return cb(null , profile)
   }
 ));
-app.use(express.json({limit: '20mb'})); // help to recieve the input from body
+app.use(express.json({limit: '50mb'})); // help to recieve the input from body
 app.use(cookieParser())
 app.use(morgan('dev'))
 
@@ -49,3 +50,4 @@ app.use("/api/auth/v1", authRouter);
 app.use("/api/seller/v1", sellerRouter);
 app.use("/api/product/v1", productRouter);
 app.use("/api/variant/v1", variantRouter);
+app.use("/api/feature/v1", featureRouter);

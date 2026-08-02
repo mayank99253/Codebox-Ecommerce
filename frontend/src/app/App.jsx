@@ -21,7 +21,6 @@ const App = () => {
     if (!seller) { handleGetSeller() }
   }, [handleGetUser, handleGetSeller]);
 
-  console.log(user, seller)
   if (loading) return <PageLoader message='Please wait for a while.....' />
 
 
