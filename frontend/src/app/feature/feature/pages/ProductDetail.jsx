@@ -14,8 +14,9 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import ProductLoader from '../../../components/loaders/ProductLoader';
+import { usePackage } from '../../package/hook/usePackage';
 
 // Dummy Data for 5 Related Products
 const dummyRelatedProducts = [
@@ -62,7 +63,10 @@ const dummyRelatedProducts = [
 ];
 
 export default function ProductDetailPage() {
+  const { productId } = useParams()
+  const { handleCreatePackage } = usePackage();
   const { currentProduct, productLoading } = useSelector((s) => s.feature)
+  const { addPackageLoading } = useSelector((s) => s.package)
   if (productLoading) return <ProductLoader />
 
   const mainInfo = currentProduct?.[0];
@@ -77,10 +81,15 @@ export default function ProductDetailPage() {
   const [activeMedia, setActiveMedia] = useState(galleryList[0]);
   const [addedToCart, setAddedToCart] = useState(false);
 
-  const handleAddToCart = () => {
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 3000);
+  console.log(productId)
+
+  const handleAddToCart = async () => {
+    const res = await handleCreatePackage(productId);
   };
+
+  if (addPackageLoading) return <ProductLoader />
+
+
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 antialiased py-5 px-4 sm:px-6 lg:px-8">

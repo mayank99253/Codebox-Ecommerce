@@ -15,6 +15,7 @@ import Orders from "./components/pages/Orders";
 import AddVariants from "./feature/variant/page/AddVariant";
 import EditProduct from "./feature/variant/page/EditProduct";
 import ProductDetailPage from "./feature/feature/pages/ProductDetail";
+import Package from "./feature/package/page/Package";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -57,6 +58,11 @@ export const router = (user, seller) => createBrowserRouter([
     },
     {
         path: '/product/:productId',
-        element: <ProductDetailPage />
-    }
+        element: user ? <ProductDetailPage /> : <Navigate to="/login" replace />
+    },
+    {
+        path: '/package',
+        element: user ? <Package /> : <Navigate to="/login" replace />
+    },
+
 ]) 

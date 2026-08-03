@@ -1,11 +1,22 @@
 import dotenv from "dotenv"
-import { errorHandle } from "../errors/errorHandle.js"
 dotenv.config()
 
-if(!process.env.PORT) throw new Error("PORT is Unavaliable")
-if(!process.env.MONGO_URI) throw new Error("MONGO URI is Unavaliable")
-if(!process.env.JWT_SECRET) throw new Error("JWT SECRET  is Unavaliable")
-
+if(!process.env.PORT) throw new Error("PORT is Unavaliable");
+if(!process.env.MONGO_URI) throw new Error("MONGO URI is Unavaliable");
+if(!process.env.JWT_SECRET) throw new Error("JWT SECRET  is Unavaliable");
+if(!process.env.GOOGLE_CLIENT_SECRET) throw new Error("GOOGLE CLIENT SECRET is Unavaliable");
+if(!process.env.GOOGLE_CLIENT_ID) throw new Error("GOOGLE CLIENT ID is Unavaliable");
+if(!process.env.FACEBOOK_APP_ID) throw new Error("FACEBOOK APP ID is Unavaliable");
+if(!process.env.FACEBOOK_APP_SECRET) throw new Error("FACEBOOK APP SECRET is Unavaliable");
+if(!process.env.GOOGLE_NODEMAILER_CLIENT_ID) throw new Error("GOOGLE NODEMAILER CLIENT ID is Unavaliable");
+if(!process.env.GOOGLE_NODEMAILER_SECRET) throw new Error("GOOGLE NODEMAILER SECRET is Unavaliable");
+if(!process.env.GOOGLE_NODEMAILER_REFRESH_TOKEN) throw new Error("GOOGLE NODEMAILER REFRESH TOKEN is Unavaliable");
+if(!process.env.GOOGLE_NODEMAILER_USER) throw new Error("GOOGLE NODEMAILER USER is Unavaliable");
+if(!process.env.FIREBASE_PROJECT_ID) throw new Error("FIREBASE PROJECT ID is Unavaliable");
+if(!process.env.FIREBASE_CLIENT_EMAIL) throw new Error("FIREBASE CLIENT EMAIL is Unavaliable");
+if(!process.env.FIREBASE_PRIVATE_KEY) throw new Error("FIREBASE PRIVATE KEY is Unavaliable");
+if(!process.env.IMAGEKIT_PRIVATE_KEY) throw new Error("IMAGEKIT PRIVATE KEY is Unavaliable");
+if(!process.env.CURRENCY_FREAKS_API_KEY) throw new Error("CURRENCY FREAKS API KEY is Unavaliable");
 
 export const ENV = {
     PORT : process.env.PORT,
@@ -28,5 +39,7 @@ export const ENV = {
     FIREBASE_PRIVATE_KEY : process.env.FIREBASE_PRIVATE_KEY,
     // ImageKit Credentials 
     IMAGEKIT_PRIVATE_KEY :process.env.IMAGEKIT_PRIVATE_KEY,
+    // Currency Freaks API Key
+    CURRENCY_FREAKS_API_KEY : process.env.CURRENCY_FREAKS_API_KEY
 
 }

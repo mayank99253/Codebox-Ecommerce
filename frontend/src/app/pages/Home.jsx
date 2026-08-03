@@ -12,7 +12,9 @@ import {
   User,
   ShoppingBag,
   ArrowRight,
-  Loader
+  Loader,
+  Store,
+  ShoppingCart
 } from 'lucide-react';
 import ProductLoader from '../components/loaders/ProductLoader';
 
@@ -73,13 +75,21 @@ const Home = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
+        {!seller &&   <Link
             to={user?.emailVerified ? '/seller-register' : '/become-seller'}
             className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
           >
             Become Seller
-          </Link>
+          </Link>}
 
+           {user && (
+            <Link
+              to="/package"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-200 hover:bg-slate-200 text-black shadow-sm transition-all"
+            >
+              <ShoppingCart size={16}/>
+            </Link>
+          )}
           {seller && (
             <Link
               to="/dashboard"
@@ -88,6 +98,7 @@ const Home = () => {
               Dashboard
             </Link>
           )}
+         
 
           <button
             onClick={handleLogout}
@@ -144,6 +155,7 @@ const Home = () => {
               return (
                 <div
                   key={item._id}
+                  onClick={() => { handleGetProduct(item.product._id) }}
                   className="group bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden"
                 >
                   {/* Banner / Cover Image */}
