@@ -13,6 +13,7 @@ import { sellerRouter } from "./routes/seller.route.js";
 import { productRouter } from "./routes/product.route.js";
 import { variantRouter } from "./routes/variant.route.js";
 import { featureRouter } from "./routes/feature.route.js";
+import { packageRouter } from "./routes/package.route.js";
 
 export const app = express()
 
@@ -51,3 +52,4 @@ app.use("/api/seller/v1", sellerRouter);
 app.use("/api/product/v1", productRouter);
 app.use("/api/variant/v1", variantRouter);
 app.use("/api/feature/v1", featureRouter);
+app.use("/api/package/v1", packageRouter);
