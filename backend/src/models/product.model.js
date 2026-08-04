@@ -23,7 +23,7 @@ const productSchema = new mongoose.Schema({
         currency: {
             type: String,
             enum: ["USD", 'EUR', 'GBP', 'JPY', 'INR'],
-            default: "USD"
+            default: "INR"
         }
     },
     category: {

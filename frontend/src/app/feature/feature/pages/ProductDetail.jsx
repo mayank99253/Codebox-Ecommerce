@@ -17,6 +17,7 @@ import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import ProductLoader from '../../../components/loaders/ProductLoader';
 import { usePackage } from '../../package/hook/usePackage';
+import BuyButton from '../../order/components/BuyButton';
 
 // Dummy Data for 5 Related Products
 const dummyRelatedProducts = [
@@ -66,6 +67,7 @@ export default function ProductDetailPage() {
   const { productId } = useParams()
   const { handleCreatePackage } = usePackage();
   const { currentProduct, productLoading } = useSelector((s) => s.feature)
+  const { user } = useSelector((s) => s.auth)
   const { addPackageLoading } = useSelector((s) => s.package)
   if (productLoading) return <ProductLoader />
 
@@ -80,8 +82,17 @@ export default function ProductDetailPage() {
 
   const [activeMedia, setActiveMedia] = useState(galleryList[0]);
   const [addedToCart, setAddedToCart] = useState(false);
-
-  console.log(productId)
+  const formatPrice = (amount, currency = 'USD') => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currency,
+        maximumFractionDigits: 0
+      }).format(amount);
+    } catch (e) {
+      return `${amount} ${currency}`;
+    }
+  };
 
   const handleAddToCart = async () => {
     const res = await handleCreatePackage(productId);
@@ -112,13 +123,13 @@ export default function ProductDetailPage() {
                     src={activeMedia.url}
                     controls
                     autoPlay
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <img
                     src={activeMedia.url}
                     alt={mainInfo.title}
-                    className="w-full h-full object-cover transition-all duration-300 group-hover:scale-105"
+                    className="w-full h-full object-fit transition-all duration-300 group-hover:scale-105"
                   />
                 )}
                 <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide">
@@ -172,7 +183,7 @@ export default function ProductDetailPage() {
                 {/* Price Display */}
                 <div className="flex items-baseline gap-2 pt-1">
                   <span className="text-3xl sm:text-4xl font-black text-slate-900">
-                    ${mainInfo.price.amount}
+                        {formatPrice(mainInfo.price.amount, mainInfo.price.currency)}
                   </span>
                   <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
                     {mainInfo.price.currency}
@@ -233,9 +244,8 @@ export default function ProductDetailPage() {
                     )}
                   </button>
 
-                  <button className="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-100 hover:shadow-indigo-200 transition-all flex items-center justify-center gap-2">
-                    <Zap className="w-4 h-4 fill-white" /> Buy Product
-                  </button>
+                  {/* Buy Button */}
+                  <BuyButton productId={productId} user={user} />
                 </div>
 
                 <div className="flex items-center justify-center gap-2 text-xs text-slate-400 pt-1">
