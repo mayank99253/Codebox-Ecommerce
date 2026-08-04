@@ -14,6 +14,8 @@ import { productRouter } from "./routes/product.route.js";
 import { variantRouter } from "./routes/variant.route.js";
 import { featureRouter } from "./routes/feature.route.js";
 import { packageRouter } from "./routes/package.route.js";
+import { orderRouter } from "./routes/order.route.js";
+import { handleWebhook } from "./controllers/order.controller.js";
 
 export const app = express()
 
@@ -36,6 +38,13 @@ passport.use(new FacebookStrategy({
     return cb(null , profile)
   }
 ));
+
+// app.js mein, express.json() se PEHLE:
+app.use(
+  "/api/orders/webhook",
+  express.raw({ type: "application/json" }),
+  handleWebhook // ya direct controller
+);
 app.use(express.json({limit: '50mb'})); // help to recieve the input from body
 app.use(cookieParser())
 app.use(morgan('dev'))
@@ -53,3 +62,5 @@ app.use("/api/product/v1", productRouter);
 app.use("/api/variant/v1", variantRouter);
 app.use("/api/feature/v1", featureRouter);
 app.use("/api/package/v1", packageRouter);
+app.use('/api/order/v1' , orderRouter);
+app.get('/',(req, res) =>{res.send("Done")})

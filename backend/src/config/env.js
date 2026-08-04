@@ -17,6 +17,9 @@ if(!process.env.FIREBASE_CLIENT_EMAIL) throw new Error("FIREBASE CLIENT EMAIL is
 if(!process.env.FIREBASE_PRIVATE_KEY) throw new Error("FIREBASE PRIVATE KEY is Unavaliable");
 if(!process.env.IMAGEKIT_PRIVATE_KEY) throw new Error("IMAGEKIT PRIVATE KEY is Unavaliable");
 if(!process.env.CURRENCY_FREAKS_API_KEY) throw new Error("CURRENCY FREAKS API KEY is Unavaliable");
+if(!process.env.RAZORPAY_API_KEY) throw new Error("RAZORPAY API KEY is Unavaliable");
+if(!process.env.RAZORPAY_API_SECRET) throw new Error("RAZORPAY API SECRET is Unavaliable");
+if(!process.env.RAZORPAY_WEBHOOK_SECRET) throw new Error("RAZORPAY WEBHOOK SECRET is Unavaliable");
 
 export const ENV = {
     PORT : process.env.PORT,
@@ -40,6 +43,10 @@ export const ENV = {
     // ImageKit Credentials 
     IMAGEKIT_PRIVATE_KEY :process.env.IMAGEKIT_PRIVATE_KEY,
     // Currency Freaks API Key
-    CURRENCY_FREAKS_API_KEY : process.env.CURRENCY_FREAKS_API_KEY
+    CURRENCY_FREAKS_API_KEY : process.env.CURRENCY_FREAKS_API_KEY,
+    //Razorpay Credentials
+    RAZORPAY_API_KEY : process.env.RAZORPAY_API_KEY,
+    RAZORPAY_API_SECRET : process.env.RAZORPAY_API_SECRET,
+    RAZORPAY_WEBHOOK_SECRET : process.env.RAZORPAY_WEBHOOK_SECRET
 
 }
