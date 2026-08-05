@@ -89,13 +89,11 @@ export const useAuth = ()=>{
         try {
             dispatch(setError(null))
             dispatch(setResetPassLoading(true))
-            dispatch(setHeadersToken(null));
             const data= await verifyOtp(otp , token)
             dispatch(setHeadersToken(data.newForgetPasswordToken))
             toast.success(data.message);
             return data
         }catch (error) {
-            console.log(error , otp)
             toast.error(error.message || "Failed To Send OTP")
             dispatch(setError(error.message))
         }finally{

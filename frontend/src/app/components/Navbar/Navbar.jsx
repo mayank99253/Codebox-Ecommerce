@@ -1,8 +1,7 @@
 import React from 'react'
-import Profile from '../../feature/profile/pages/profile'
-import { ShoppingBag, User } from 'lucide-react'
+
+import { User } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Moon } from 'lucide-react';
 
 const Navbar = () => {
   return (
@@ -17,7 +16,7 @@ const Navbar = () => {
       <div className="flex items-center space-x-10 border rounded-full ">
         <Link to='/profile'
           className="p-1 hover:text-white transition-all duration-200"
-          aria-label="Toggle theme"
+          aria-label="Open Profile"
         >
           <User className="w-4 h-4" />
         </Link>

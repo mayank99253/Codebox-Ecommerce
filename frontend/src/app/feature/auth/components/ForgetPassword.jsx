@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAuth } from '../hook/useAuth.js';
 import ForgetPasswordLoader from '../../../components/loaders/ForgetPasswordLoader.jsx';
+import toast from 'react-hot-toast';
 
 const ForgetPassword = () => {
     const { resetPassLoading , headersToken} = useSelector((s) => s.auth);
@@ -46,7 +47,6 @@ const ForgetPassword = () => {
         e.preventDefault();
         const fullOtp = otp.join('');
         const result = await handleVerifyOtp(fullOtp , headersToken);
-        console.log(headersToken)
         if (result) {
             setStep(3);
         }
@@ -56,7 +56,8 @@ const ForgetPassword = () => {
     const handleForgetPassword = async (e) => {
         e.preventDefault();
         if (newPassword !== confirmPassword) {
-            return; // add a toast here if you want a visible warning
+            
+            return toast.error("Password Does Not Matches")
         }
         const result = await handleResetPassword(newPassword, confirmPassword, headersToken);
         if (result) {

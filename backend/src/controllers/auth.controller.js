@@ -5,6 +5,7 @@ import { verificationOtp } from "../emails/verifyOtp.email.js";
 import bcrypt from 'bcrypt'
 import { ENV } from "../config/env.js";
 import jwt from "jsonwebtoken"
+import {randomInt } from "crypto"
 
 export const registerController = async (req, res) => {
   try {
@@ -135,7 +136,7 @@ export const verifyEmail = async (req, res) => {
     // otp generator logic
     let otp = []
     for (let i = 0; i < 6; i++) {
-      otp.push(Math.floor(Math.random() * 10))
+      otp.push(randomInt(0, 10))
     }
     otp = otp.join('');
 
@@ -166,7 +167,6 @@ export const verifyOtp = async (req, res) => {
   try {
     const { otp } = req.body;
     const forgetPasswordToken = req.headers.authorization;
-    console.log(forgetPasswordToken)
     if (!otp || !forgetPasswordToken) return errorHandle(res, 400, "Invalid OTP");
 
     let token;
@@ -175,7 +175,6 @@ export const verifyOtp = async (req, res) => {
     } else {
       return errorHandle(res, 400, "Invalid Token")
     }
-    console.log(token)
 
     const decoded = await jwt.verify(token, ENV.JWT_SECRET);
     if (!decoded) return errorHandle(res, 401, 'Unauthorized Access');
@@ -194,7 +193,7 @@ export const verifyOtp = async (req, res) => {
       return errorHandle(res, 400, 'OTP has Expired , Please Request New One');
     }
 
-    const isMatchOtp = bcrypt.compare(otp, user.emailOtp);
+    const isMatchOtp = await bcrypt.compare(otp, user.emailOtp);
     if (!isMatchOtp) return errorHandle(res, 400, "Invalid OTP");
 
     user.emailOtp = null;
@@ -222,7 +221,7 @@ export const verifyOtp = async (req, res) => {
 export const resetPasswordController = async (req, res) => {
   try {
     const { newPassword, confiemPassword } = req.body;
-    const resetPasswordToken = req.headers['authorization'];
+    let resetPasswordToken = req.headers['authorization'];
 
     let token;
     if (resetPasswordToken && resetPasswordToken.startsWith('Bearer ')) {
@@ -247,6 +246,7 @@ export const resetPasswordController = async (req, res) => {
     user.emailOtp = null;
     user.emailOtpExpiry = null;
     await user.save();
+resetPasswordToken = null
 
     return res.status(200).json({ message: "Password changed successfully" });
   } catch (error) {
