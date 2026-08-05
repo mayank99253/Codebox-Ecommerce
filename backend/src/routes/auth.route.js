@@ -1,5 +1,5 @@
 import express from "express"
-import { getMeController, googleCallback, loginController, logoutController, registerController } from "../controllers/auth.controller.js"
+import { getMeController, googleCallback, loginController, logoutController, registerController, resetPasswordController, verifyEmail, verifyOtp } from "../controllers/auth.controller.js"
 import { validationError } from "../errors/validationError.js"
 import { loginValidator, registerValidator } from "../validators/auth.validator.js"
 import { protectedRoute } from "../middlewares/auth.middleware.js"
@@ -26,3 +26,7 @@ authRouter.get('/facebook/callback',
           console.log(req.user)
           res.redirect('http://localhost:5173/');
      });
+
+authRouter.post('/verify-email', verifyEmail);
+authRouter.post('/verify-otp', verifyOtp);
+authRouter.post('/reset-password', resetPasswordController);

@@ -1,5 +1,4 @@
 // create your server
-
 import express from "express"
 import { authRouter } from "./routes/auth.route.js";
 import cookieParser from "cookie-parser"
@@ -50,7 +49,7 @@ app.use(cookieParser())
 app.use(morgan('dev'))
 
 app.use(cors({
-    origin: ["http://localhost:5173"],
+    origin: ["http://localhost:5173", "https://codebox-ecommerce.vercel.app"],
     credentials: true,
     methods: ["POST", 'GET', 'PATCH', 'DELETE'],
     allowedHeaders : ['Content-Type', 'Authorization', 'X-Requested-With']
@@ -63,4 +62,4 @@ app.use("/api/variant/v1", variantRouter);
 app.use("/api/feature/v1", featureRouter);
 app.use("/api/package/v1", packageRouter);
 app.use('/api/order/v1' , orderRouter);
-app.get('/',(req, res) =>{res.send("Done")})
+app.get('/',(req, res) =>{res.send("API Successfully")});

@@ -1,6 +1,6 @@
 import { useDispatch } from "react-redux";
-import {setError, setIsLogin, setIsSigning, setLoading , setUser} from "../state/auth.slice.js"
-import {register, login , logout , getUser} from "../service/auth.api.js"
+import {setError, setHeadersToken, setIsLogin, setIsSigning, setLoading , setResetPassLoading, setUser} from "../state/auth.slice.js"
+import {register, login , logout , getUser, verifyEmail, verifyOtp, resetPassword} from "../service/auth.api.js"
 import toast from "react-hot-toast";
 import { useCallback } from "react";
 
@@ -69,10 +69,58 @@ export const useAuth = ()=>{
         }
     },[dispatch])
 
+    const handleVerifyEmail = async (email) => {
+        try {
+            dispatch(setError(null))
+            dispatch(setResetPassLoading(true))
+            const data= await verifyEmail(email)
+            dispatch(setHeadersToken(data.forgetPasswordToken))
+            toast.success(data.message);
+            return data
+        }catch (error) {
+            toast.error(error.message || "Failed To Send Email")
+            dispatch(setError(error.message))
+            throw error
+        }finally{
+            dispatch(setResetPassLoading(false))
+        }
+    }
+    const handleVerifyOtp = async (otp , token) => {
+        try {
+            dispatch(setError(null))
+            dispatch(setResetPassLoading(true))
+            dispatch(setHeadersToken(null));
+            const data= await verifyOtp(otp , token)
+            dispatch(setHeadersToken(data.newForgetPasswordToken))
+            toast.success(data.message);
+            return data
+        }catch (error) {
+            console.log(error , otp)
+            toast.error(error.message || "Failed To Send OTP")
+            dispatch(setError(error.message))
+        }finally{
+            dispatch(setResetPassLoading(false))
+        }
+    }
+    const handleResetPassword = async (newPassword , confiemPassword , token) => {
+        try {
+            dispatch(setError(null))
+            dispatch(setResetPassLoading(true))
+            const data= await resetPassword(newPassword , confiemPassword , token)
+            toast.success(data.message);
+            return data
+        }catch (error) {
+            toast.error(error.message || "Failed To Send Email")
+            dispatch(setError(error.message))
+        }finally{
+            dispatch(setResetPassLoading(false))
+        }
+    }
+
     return {
         handleGetUser ,
         handleLogin,
         handleLogout,
-        handleResgiter
+        handleResgiter, handleVerifyEmail,handleVerifyOtp,handleResetPassword
     } 
 }

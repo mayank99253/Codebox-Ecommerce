@@ -16,6 +16,8 @@ import AddVariants from "./feature/variant/page/AddVariant";
 import EditProduct from "./feature/variant/page/EditProduct";
 import ProductDetailPage from "./feature/feature/pages/ProductDetail";
 import Package from "./feature/package/page/Package";
+import Profile from "./feature/profile/pages/Profile";
+import ForgetPassword from "./feature/auth/components/ForgetPassword";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -27,8 +29,16 @@ export const router = (user, seller) => createBrowserRouter([
         element: user ? <Navigate to="/" replace /> : <Register />
     },
     {
+        path: '/forget-password',
+        element: user ? <Navigate to="/" replace /> : <ForgetPassword />
+    },
+    {
         path: '/',
         element: user ? <Home /> : <Navigate to="/login" replace />
+    },
+    {
+        path: '/profile',
+        element: user ? <Profile /> : <Navigate to="/login" replace />
     },
     {
         path: '/become-seller',

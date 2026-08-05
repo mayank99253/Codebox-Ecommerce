@@ -17,6 +17,8 @@ import {
   ShoppingCart
 } from 'lucide-react';
 import ProductLoader from '../components/loaders/ProductLoader';
+import Navbar from '../components/Navbar/Navbar';
+import HeroSection from '../components/Home/HeroSection';
 
 const Home = () => {
   const { handleLogout } = useAuth();
@@ -62,55 +64,14 @@ const Home = () => {
 
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <div className="min-h-screen bg-[#0C0906] text-slate-800 antialiased">
       {/* Top Navbar Header */}
-      <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-indigo-600 rounded-lg text-white">
-            <ShoppingBag className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-lg text-slate-900 tracking-tight">
-            Digital Store
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-        {!seller &&   <Link
-            to={user?.emailVerified ? '/seller-register' : '/become-seller'}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-          >
-            Become Seller
-          </Link>}
-
-           {user && (
-            <Link
-              to="/package"
-              className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-200 hover:bg-slate-200 text-black shadow-sm transition-all"
-            >
-              <ShoppingCart size={16}/>
-            </Link>
-          )}
-          {seller && (
-            <Link
-              to="/dashboard"
-              className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all"
-            >
-              Dashboard
-            </Link>
-          )}
-         
-
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition-colors"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <HeroSection />
 
         {/* Section Heading */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">

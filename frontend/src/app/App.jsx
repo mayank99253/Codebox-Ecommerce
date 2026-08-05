@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux'
 import { useAuth } from './feature/auth/hook/useAuth'
 import PageLoader from './components/loaders/PageLoader'
 import { useSeller } from './feature/seller/hook/useSeller'
+import ForgetPasswordLoader from './components/loaders/ForgetPasswordLoader'
 
 const App = () => {
 
@@ -21,7 +22,7 @@ const App = () => {
     if (!seller) { handleGetSeller() }
   }, [handleGetUser, handleGetSeller]);
 
-  if (loading) return <PageLoader message='Please wait for a while.....' />
+  if (loading) return <ForgetPasswordLoader />
 
 
   return (
