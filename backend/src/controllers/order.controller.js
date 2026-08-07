@@ -126,3 +126,20 @@ export const handleWebhook = async (req, res) => {
     res.status(500).json({ success: false });
   }
 };
+
+export const getAllOrders = async (req, res) => {
+  try {
+    const userId= req.user._id;
+    const order = await orderModel.find({
+      buyer : userId
+    })
+
+    return res.status(200).json({
+      message : "Order Fetch Successfully",
+      order
+    })
+  } catch (error) {
+    console.error(error);
+    return errorHandle(res, 500 ,'Internal Server Error');
+  }
+}

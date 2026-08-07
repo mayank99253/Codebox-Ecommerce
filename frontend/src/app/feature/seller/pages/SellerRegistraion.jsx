@@ -86,8 +86,8 @@ export default function SellerRegistration() {
         formData.append('profileImageBuffer', profileImage);
         formData.append('bannerImageBuffer', bannerImage);
 
-        const res = await handleSellerRegister(formData)
-        if(res) navigate('/dashboard')
+        await handleSellerRegister(formData)
+        window.location.href ='/'
         
 
     };

@@ -7,7 +7,7 @@ import EmailVerification from "./feature/seller/pages/EmailVerification";
 import Dashboard from "./pages/Dashboard";
 import SellerRegistration from "./feature/seller/pages/SellerRegistraion";
 import CreateProductPage from "../app/feature/product/pages/CreateProduct"
-import DashboardOverview from "./components/pages/DashboardOverview";
+import DashboardOverview from "./feature/seller/shared/DashboardOverview";
 import MyProducts from "./feature/product/pages/MyProducts";
 import Settings from "./components/pages/Settings";
 import Analytics from "./components/pages/Analytics";
@@ -18,6 +18,10 @@ import ProductDetailPage from "./feature/feature/pages/ProductDetail";
 import Package from "./feature/package/page/Package";
 import Profile from "./feature/profile/pages/Profile";
 import ForgetPassword from "./feature/auth/components/ForgetPassword";
+import ProfileOverview from "./feature/profile/shared/ProfileOverview";
+import BecomeSeller from "./feature/profile/shared/BecomeSeller";
+import UpdateProfile from "./feature/profile/shared/UpdateProfile";
+import TrackOrder from "./feature/order/pages/TrackOrder";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -37,20 +41,29 @@ export const router = (user, seller) => createBrowserRouter([
         element: user ? <Home /> : <Navigate to="/login" replace />
     },
     {
-        path: '/profile',
-        element: user ? <Profile /> : <Navigate to="/login" replace />
+        path: '/track-orders',
+        element: user ? <TrackOrder /> : <Navigate to="/login" replace />
     },
     {
-        path: '/become-seller',
-        element: user?.emailVerified ? <EmailVerification /> : <Navigate to="/seller-register" replace />
+        path: '/profile',
+        element: user ? <Profile /> : <Navigate to="/login" replace />,
+        children: [
+            { index: true, element: <ProfileOverview /> },
+            { path: 'become-seller', element: <BecomeSeller /> },
+            { path: 'update-profile', element: <UpdateProfile /> }
+        ]
+    },
+    {
+        path: '/apply-seller',
+        element: user?.role === 'buyer' ? <EmailVerification /> : <Navigate to="/seller-register" replace />
     },
     {
         path: '/seller-register',
-        element: user?.emailVerified ? <SellerRegistration /> : <Navigate to='/become-seller' replace />
+        element: user?.role ==="seller" ? <SellerRegistration /> : <Navigate to='/apply-seller' replace />
     },
     {
         path: '/create-product',
-        element: seller ? <CreateProductPage /> : <Navigate to='/become-seller' replace />
+        element: seller ? <CreateProductPage /> : <Navigate to='/apply-seller' replace />
     },
 
     {
@@ -59,11 +72,11 @@ export const router = (user, seller) => createBrowserRouter([
         children: [
             { index: true, element: <DashboardOverview /> },
             { path: 'products', element: <MyProducts /> },
+            { path: 'add-variants/:productId', element: <AddVariants /> },
+            { path: 'edit-details/:productId', element: <EditProduct /> },
             { path: 'orders', element: <Orders /> },
             { path: 'analytics', element: <Analytics /> },
             { path: 'settings', element: <Settings /> },
-            { path: 'add-variants/:productId', element: <AddVariants /> },
-            { path: 'edit-details/:productId', element: <EditProduct /> },
         ]
     },
     {

@@ -1,116 +1,110 @@
 import React from 'react';
-import { Mail, MapPin, Link as LinkIcon, Calendar, Edit3, UsersRound , Bird } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import {
+  Package,
+  Settings,
+  ShoppingBag,
+  LogOut,
+  User as UserIcon,
+  CircleArrowLeft,
+} from 'lucide-react';
+import { useAuth } from '../../auth/hook/useAuth';
 
-const Profile = () => {
-  // Sample user data (Replace with dynamic props or state)
-  const user = {
-    name: 'Viskhan Khasiyev',
-    title: 'Design Engineer & Creative Developer',
-    bio: 'Crafting modern web interfaces, interactive 3D experiences, and fluid design systems.',
-    location: 'San Francisco, CA',
-    website: 'https://viskhan.design',
-    joinedDate: 'Joined March 2023',
-    email: 'hello@viskhan.design',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=400',
-    stats: {
-      projects: 24,
-      followers: '1.2k',
-      following: 180,
-    },
-  };
+const ProfileLayout = () => {
+  const { user } = useSelector((s) => s.auth);
+  const { seller } = useSelector((s) => s.seller);
+  console.log(seller)
+  const { handleLogout } = useAuth();
+
+  const navItems = [
+    { path: '/profile', label: 'Overview', icon: UserIcon, end: true },
+    { path: 'update-profile', label: 'Update Profile', icon: Settings },
+    { path: 'become-seller', label: 'Become Seller', icon: ShoppingBag },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#0C0906] text-zinc-300 font-sans p-6 md:p-12 flex justify-center items-start">
-      <div className="w-full max-w-4xl bg-[#14100b] border border-amber-950/30 rounded-2xl p-6 md:p-8 shadow-2xl">
-        
-        {/* Profile Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-8 border-b border-zinc-800/60">
-          <div className="flex items-center gap-5">
-            <img
-              src={user.avatarUrl}
-              alt={user.name}
-              className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border-2 border-amber-500/20"
-            />
-            <div>
-              <h1 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">
-                {user.name}
-              </h1>
-              <p className="text-amber-500/90 text-sm font-medium mt-0.5">
-                {user.title}
-              </p>
-            </div>
+    <div className="min-h-screen relative bg-[#0C0906] text-zinc-300 font-sans flex flex-col justify-evenly md:flex-row">
+
+      {/* SIDEBAR */}
+      <aside className="h-[100vh] w-full md:w-64 bg-[#14100b] border-r border-amber-950/30 flex flex-col justify-between shrink-0">
+        <div>
+          {/* Brand Logo */}
+          <div className="h-16 flex items-center px-6 border-b border-amber-950/30">
+            <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+              <span className="p-1.5 bg-amber-600/20 text-amber-500 border border-amber-500/30 rounded-lg">
+                <Package className="w-5 h-5" />
+              </span>
+              CodeBox <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">{user?.role === 'seller' ? "Seller" : "Buyer"}</span>
+            </h1>
           </div>
 
-          <button className="flex items-center gap-2 bg-zinc-800/80 hover:bg-zinc-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl border border-zinc-700/50 transition-colors">
-            <Edit3 className="w-4 h-4" />
-            <span>Edit Profile</span>
-          </button>
+          {/* Dynamic Navigation Links */}
+          <nav className="p-4 space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all ${isActive
+                      ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold'
+                      : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-white'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-amber-400' : 'text-zinc-500'}`} />
+                      {item.label}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Bio Section */}
-        <div className="py-6 border-b border-zinc-800/60">
-          <p className="text-zinc-400 text-base leading-relaxed">
-            {user.bio}
-          </p>
-
-          {/* User Metadata */}
-          <div className="flex flex-wrap gap-y-2 gap-x-6 mt-4 text-xs md:text-sm text-zinc-500">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-zinc-400" />
-              <span>{user.location}</span>
+        {/* User Profile & Logout */}
+        <div className="p-4 border-t border-amber-950/30">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-[#0C0906] border border-amber-950/20">
+            <div className="flex items-center gap-3 overflow-hidden">
+              <img
+                src={user?.avatar || '/avatar.jpg'}
+                alt={user?.fullname || 'User'}
+                className="w-9 h-9 rounded-full object-cover border border-amber-500/30 shrink-0"
+              />
+              <div className="overflow-hidden">
+                <p className="text-sm font-semibold text-white truncate">{user?.fullname || 'Jane Doe'}</p>
+                <p className="text-xs text-zinc-400 truncate">{user?.email || 'seller@codebox.com'}</p>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <LinkIcon className="w-4 h-4 text-zinc-400" />
-              <a href={user.website} target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors">
-                {user.website.replace('https://', '')}
-              </a>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-zinc-400" />
-              <span>{user.joinedDate}</span>
-            </div>
+            <button
+              onClick={handleLogout}
+              title="Logout"
+              className="text-zinc-400 hover:text-red-400 transition-colors p-1.5 rounded-lg hover:bg-red-500/10 shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
+      </aside>
+      <Link className='absolute right-10 top-5 text-xl rounded-lg h-7 w-10 flex justify-center items-center gap-2' to={'/'}>
+        <CircleArrowLeft size={36} />
+      </Link>
+      {/* MAIN CONTENT AREA */}
+      <main className="flex-1 p-6 md:p-12 flex justify-center items-start ">
 
-        {/* Profile Statistics */}
-        <div className="grid grid-cols-3 gap-4 py-6 border-b border-zinc-800/60 text-center">
-          <div className="bg-[#1a150e]/60 p-4 rounded-xl border border-amber-950/20">
-            <p className="text-2xl font-bold text-white">{user.stats.projects}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider mt-1">Projects</p>
-          </div>
-          <div className="bg-[#1a150e]/60 p-4 rounded-xl border border-amber-950/20">
-            <p className="text-2xl font-bold text-white">{user.stats.followers}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider mt-1">Followers</p>
-          </div>
-          <div className="bg-[#1a150e]/60 p-4 rounded-xl border border-amber-950/20">
-            <p className="text-2xl font-bold text-white">{user.stats.following}</p>
-            <p className="text-xs text-zinc-500 uppercase tracking-wider mt-1">Following</p>
-          </div>
+        <div className="w-full max-w-4xl bg-[#14100b] border border-amber-950/30 rounded-2xl p-6 md:p-8 shadow-2xl">
+          {/* React Router Outlet renders matched child components here */}
+          <Outlet />
         </div>
+      </main>
 
-        {/* Footer / Social Links */}
-        <div className="pt-6 flex justify-between items-center">
-          <div className="flex items-center gap-4 text-zinc-400">
-            <a href="#" className="hover:text-white transition-colors">
-              <Bird className="w-5 h-5" />
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              <UsersRound  className="w-5 h-5" />
-            </a>
-          </div>
-
-          <a
-            href={`mailto:${user.email}`}
-            className="flex items-center gap-2 text-xs text-amber-500/80 hover:text-amber-400 font-medium transition-colors"
-          >
-            <Mail className="w-4 h-4" />
-            <span>Contact User</span>
-          </a>
-        </div>
-
-      </div>
     </div>
   );
 };
 
-export default Profile
+export default ProfileLayout;

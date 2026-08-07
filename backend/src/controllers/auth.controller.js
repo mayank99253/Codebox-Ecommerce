@@ -119,7 +119,6 @@ export const googleCallback = async (req, res) => {
     return errorHandle(res, 500, "Internal Server Error")
   }
 }
-
 //FORGET PASSWORD CONTROLLER
 
 export const verifyEmail = async (req, res) => {

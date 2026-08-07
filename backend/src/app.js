@@ -1,6 +1,5 @@
 // create your server
 import express from "express"
-import { authRouter } from "./routes/auth.route.js";
 import cookieParser from "cookie-parser"
 import morgan from "morgan"
 import cors from "cors"
@@ -8,12 +7,14 @@ import passport from "passport"
 import {Strategy as GoogleStrategy} from 'passport-google-oauth20'
 import {Strategy as FacebookStrategy} from 'passport-facebook'
 import { ENV } from "./config/env.js";
+import { authRouter } from "./routes/auth.route.js";
 import { sellerRouter } from "./routes/seller.route.js";
 import { productRouter } from "./routes/product.route.js";
 import { variantRouter } from "./routes/variant.route.js";
 import { featureRouter } from "./routes/feature.route.js";
 import { packageRouter } from "./routes/package.route.js";
 import { orderRouter } from "./routes/order.route.js";
+import { profileRouter} from "./routes/profile.route.js";
 import { handleWebhook } from "./controllers/order.controller.js";
 
 export const app = express()
@@ -62,4 +63,5 @@ app.use("/api/variant/v1", variantRouter);
 app.use("/api/feature/v1", featureRouter);
 app.use("/api/package/v1", packageRouter);
 app.use('/api/order/v1' , orderRouter);
+app.use('/api/profile/v1' , profileRouter);
 app.get('/',(req, res) =>{res.send("API Successfully")});

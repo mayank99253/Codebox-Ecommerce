@@ -6,15 +6,14 @@ import {
   ShoppingCart,
   BarChart3,
   Settings,
-  Bell,
   Search,
-  Plus,
-  LogOut
+  ArrowLeft,
+  Store
 } from 'lucide-react';
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
-
+  
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { path: 'products', label: 'My Products', icon: Package },
@@ -24,23 +23,30 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex">
+    <div className="min-h-screen bg-[#0C0906] text-amber-50/90 flex font-sans">
 
       {/* SIDEBAR */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 hidden md:flex">
+      <aside className="w-64 bg-[#100d0a] border-r border-amber-900/20 flex flex-col justify-between shrink-0 hidden md:flex">
         <div>
-          {/* Brand Logo */}
-          <div className="h-16 flex items-center px-6 border-b border-slate-100">
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span className="p-1.5 bg-indigo-600 text-white rounded-lg">
-                <Package className="w-5 h-5" />
+          {/* Brand Logo Header */}
+          <div className="h-16 flex items-center px-6 border-b border-amber-900/20">
+            <Link to="/dashboard" className="flex items-center gap-2.5 group">
+              <span className="p-2 bg-amber-500 text-neutral-950 rounded-xl shadow-lg shadow-amber-500/10 group-hover:scale-105 transition-transform">
+                <Store className="w-5 h-5" />
               </span>
-              CodeBox <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 border border-indigo-100">Seller</span>
-            </h1>
+              <div className="flex flex-col">
+                <span className="text-base font-extrabold text-amber-100 tracking-tight leading-none">
+                  CodeBox
+                </span>
+                <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-widest mt-1">
+                  Seller Portal
+                </span>
+              </div>
+            </Link>
           </div>
 
-          {/* Dynamic Navigation Links */}
-          <nav className="p-4 space-y-1">
+          {/* Navigation Links */}
+          <nav className="p-4 space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -49,17 +55,17 @@ export default function Dashboard() {
                   to={item.path}
                   end={item.end}
                   className={({ isActive }) =>
-                    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all ${
+                    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
                       isActive
-                        ? 'bg-indigo-50 text-indigo-600 font-semibold shadow-sm'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                        ? 'bg-amber-500/10 text-amber-400 font-semibold border border-amber-500/30 shadow-sm'
+                        : 'text-amber-100/60 hover:text-amber-100 hover:bg-amber-500/5 border border-transparent'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon className={`w-5 h-5 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
-                      {item.label}
+                      <Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-amber-400' : 'text-amber-200/40'}`} />
+                      <span>{item.label}</span>
                     </>
                   )}
                 </NavLink>
@@ -68,24 +74,13 @@ export default function Dashboard() {
           </nav>
         </div>
 
-        {/* User Profile & Logout */}
-        <div className="p-4 border-t border-slate-100">
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <div className="flex items-center gap-3">
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100"
-                alt="Seller Avatar"
-                className="w-9 h-9 rounded-full object-cover border border-slate-200"
-              />
-              <div className="overflow-hidden">
-                <p className="text-sm font-semibold text-slate-800 truncate">Jane Doe</p>
-                <p className="text-xs text-slate-500 truncate">seller@codebox.com</p>
-              </div>
-            </div>
-            <button className="text-slate-400 hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-red-50">
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
+        {/* Sidebar Footer Status */}
+        <div className="p-4 m-4 rounded-xl bg-[#16120e] border border-amber-900/20 text-xs text-amber-200/50 flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            Store Online
+          </span>
+          <span className="text-[10px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded border border-amber-500/20 font-mono">v2.4</span>
         </div>
       </aside>
 
@@ -93,35 +88,34 @@ export default function Dashboard() {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* TOP NAVBAR */}
-        <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-10">
+        <header className="h-16 bg-[#100d0a]/90 backdrop-blur-md border-b border-amber-900/20 px-6 flex items-center justify-between sticky top-0 z-20">
+          
           {/* Search Input */}
           <div className="relative w-72">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-200/40" />
             <input
               type="text"
               placeholder="Search products, orders..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+              className="w-full bg-[#16120e] border border-amber-900/30 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-amber-100 placeholder-amber-200/30 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500/50 transition-all"
             />
           </div>
 
-          {/* Right Action Icons */}
+          {/* Right Action Buttons */}
           <div className="flex items-center gap-3">
-            <button className="relative p-2 text-slate-500 hover:text-slate-800 rounded-xl hover:bg-slate-100 transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white"></span>
-            </button>
-
-            <Link to='/create-product' className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-xl shadow-sm shadow-indigo-600/20 flex items-center gap-2 transition-all">
-              <Plus className="w-4 h-4" />
-              Add Product
+            <Link 
+              to='/' 
+              className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition-all flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Go Back</span>
             </Link>
           </div>
         </header>
 
         {/* DYNAMIC OUTLET BODY */}
-        <main className="p-6 md:p-8 space-y-8 overflow-y-auto flex-1">
+        <main className="p-4 sm:p-6 md:p-8 space-y-8 overflow-y-auto flex-1 bg-[#0C0906]">
           <Outlet />
         </main>
       </div>

@@ -91,11 +91,8 @@ export default function EmailVerification() {
             setErrorMessage('Please enter the complete 6-digit OTP.');
             return;
         }
-        const res = await handleVerifyOtp(fullOtp);
-
-        if (res) {
-            navigate('/seller-register');
-        }
+        await handleVerifyOtp(fullOtp);
+        window.location.href = '/seller-register'
     };
 
     // Handle Resend OTP
