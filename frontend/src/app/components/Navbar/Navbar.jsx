@@ -1,10 +1,12 @@
 import React from 'react'
 import Profile from '../../feature/profile/pages/profile'
-import { ShoppingBag, User } from 'lucide-react'
+import { ShoppingBag, ShoppingCart, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Moon } from 'lucide-react';
+import { useSelector } from 'react-redux';
 
 const Navbar = () => {
+  const { seller } = useSelector((s) => s.seller)
   return (
     <nav className="w-full bg-[#0C0906] text-zinc-400 px-8 py-1 flex justify-between items-center text-sm font-sans">
       {/* Left side: Name & Title */}
@@ -14,13 +16,37 @@ const Navbar = () => {
       </div>
 
       {/* Right side: Navigation Links & Dark Mode Toggle */}
-      <div className="flex items-center space-x-10 border rounded-full ">
-        <Link to='/profile'
-          className="p-1 hover:text-white transition-all duration-200"
-          aria-label="Toggle theme"
-        >
-          <User className="w-4 h-4" />
-        </Link>
+      <div className='flex gap-7'>
+        {seller && <div className="flex items-center justify-center space-x-10 border rounded-lg mt-2 ">
+          <Link to='/dashboard'
+            className="p-1 hover:text-white flex gap-2 h-8 w-36 items-center justify-center transition-all duration-200"
+            aria-label="Toggle theme"
+          >
+            <ShoppingBag size={21} />DASHBOARD
+          </Link>
+        </div>}
+
+        <div className="flex items-center justify-center space-x-10 border rounded-lg mt-2 ">
+          <Link to='/package' className="p-1 h-8 w-8 hover:text-white flex gap-2 items-center justify-center transition-all duration-200">
+            <ShoppingBag size={21} />
+          </Link>
+        </div>
+        <div className="flex items-center justify-center space-x-10 border rounded-lg mt-2 ">
+          <Link to='/track-orders' className="p-1 h-8 w-8 hover:text-white flex gap-2 items-center justify-center transition-all duration-200">
+            <ShoppingCart size={21} />
+          </Link>
+        </div>
+
+        <div className="flex items-center space-x-10 border rounded-lg mt-2 ">
+          <Link to='/profile'
+            className="h-8 w-8 hover:text-white transition-all duration-200 flex justify-center items-center"
+            aria-label="Toggle theme"
+          >
+            <User size={21} />
+          </Link>
+        </div>
+
+
       </div>
     </nav>
   );

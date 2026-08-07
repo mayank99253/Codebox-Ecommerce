@@ -1,5 +1,5 @@
 import express from "express"
-import { getMeController, googleCallback, loginController, logoutController, registerController, resetPasswordController, verifyEmail, verifyOtp } from "../controllers/auth.controller.js"
+import {  getMeController, googleCallback, loginController, logoutController, registerController, resetPasswordController, verifyEmail, verifyOtp } from "../controllers/auth.controller.js"
 import { validationError } from "../errors/validationError.js"
 import { loginValidator, registerValidator } from "../validators/auth.validator.js"
 import { protectedRoute } from "../middlewares/auth.middleware.js"
@@ -16,6 +16,7 @@ authRouter.get('/google', passport.authenticate("google", { scope: ['profile', '
 authRouter.get('/google/callback',
      passport.authenticate("google", { session: false, failureRedirect: "http://localhost:5173/login" }),
      googleCallback);
+     
 
 authRouter.get('/facebook',
      passport.authenticate('facebook' ,  { scope: ['user_friends', 'manage_pages'], session: false }));

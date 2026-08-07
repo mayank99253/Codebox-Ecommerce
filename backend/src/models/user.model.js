@@ -19,6 +19,10 @@ const userSchema = new mongoose.Schema({
         },
         select: false
     },
+    setPassword : {
+        type : Boolean,
+        default:false
+    },
     role: {
         type: String,
         enum: ["buyer", "seller"],
@@ -47,6 +51,7 @@ userSchema.pre("save", async function () {
     if (!this.isModified("password")) return;
     try {
         this.password = await bcrypt.hash(this.password, 12);
+        this.setPassword = true; 
     } catch (error) {
         throw new Error(error)
     }

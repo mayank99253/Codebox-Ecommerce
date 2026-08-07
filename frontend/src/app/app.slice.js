@@ -6,6 +6,7 @@ import variantSlice from './feature/variant/state/variant.slice.js'
 import featureSlice from './feature/feature/state/feature.slice.js'
 import packageSlice from "./feature/package/state/package.slice.js";
 import orderSlice from "./feature/order/state/order.slice.js"
+import profileSlice from "./feature/profile/state/profile.state.js"
 
 export const store = configureStore({
     reducer:{
@@ -16,5 +17,6 @@ export const store = configureStore({
         feature : featureSlice,
         package : packageSlice,
         order : orderSlice,
+        profile : profileSlice
     }
 })
