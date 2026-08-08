@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ShoppingCart,
-  Zap,
   ExternalLink,
   Play,
   CheckCircle2,
@@ -11,7 +10,13 @@ import {
   Tag,
   ArrowRight,
   Store,
-  ArrowLeft
+  ArrowLeft,
+  RefreshCw,
+  AlertTriangle,
+  Monitor,
+  Smartphone,
+  Tablet,
+  Maximize2
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
@@ -64,29 +69,55 @@ const dummyRelatedProducts = [
 ];
 
 export default function ProductDetailPage() {
-  const { productId } = useParams()
+  const { productId } = useParams();
   const { handleCreatePackage } = usePackage();
-  const { currentProduct, productLoading } = useSelector((s) => s.feature)
-  const { user } = useSelector((s) => s.auth)
-  const { addPackageLoading } = useSelector((s) => s.package)
-  if (productLoading) return <ProductLoader />
+  const { currentProduct, productLoading } = useSelector((s) => s.feature);
+  const { user } = useSelector((s) => s.auth);
+  const { addPackageLoading } = useSelector((s) => s.package);
+
+  const [activeMedia, setActiveMedia] = useState(null);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const [iframeLoading, setIframeLoading] = useState(true);
+  const [iframeSlow, setIframeSlow] = useState(false);
+  const [viewportMode, setViewportMode] = useState('desktop'); // 'desktop' | 'tablet' | 'mobile'
+  const iframeTimerRef = useRef(null);
 
   const mainInfo = currentProduct?.[0];
   const mediaInfo = currentProduct?.[1];
 
-  const galleryList = [
-    { type: 'image', url: mainInfo?.coverImage, label: 'Cover' },
-    ...mediaInfo.images.map((img, i) => ({ type: 'image', url: img, label: `Preview ${i + 1}` })),
-    ...(mediaInfo?.demoVideo ? [{ type: 'video', url: mediaInfo?.demoVideo, label: 'Demo Video' }] : [])
-  ];
+  // Build gallery only once product data exists
+  const galleryList = mainInfo
+    ? [
+        { type: 'image', url: mainInfo?.coverImage, label: 'Cover' },
+        ...(mediaInfo?.images || []).map((img, i) => ({ type: 'image', url: img, label: `Preview ${i + 1}` })),
+        ...(mediaInfo?.demoVideo ? [{ type: 'video', url: mediaInfo?.demoVideo, label: 'Demo Video' }] : [])
+      ]
+    : [];
 
-  const [activeMedia, setActiveMedia] = useState(galleryList[0]);
-  const [addedToCart, setAddedToCart] = useState(false);
+  // Set default active media once gallery is ready
+  useEffect(() => {
+    if (galleryList.length && !activeMedia) {
+      setActiveMedia(galleryList[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mainInfo]);
+
+  // Reset live demo iframe loading tracker
+  useEffect(() => {
+    if (mediaInfo?.liveLink) {
+      setIframeLoading(true);
+      setIframeSlow(false);
+      clearTimeout(iframeTimerRef.current);
+      iframeTimerRef.current = setTimeout(() => setIframeSlow(true), 4000);
+    }
+    return () => clearTimeout(iframeTimerRef.current);
+  }, [mediaInfo?.liveLink]);
+
   const formatPrice = (amount, currency = 'USD') => {
     try {
       return new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: currency,
+        currency,
         maximumFractionDigits: 0
       }).format(amount);
     } catch (e) {
@@ -95,67 +126,84 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = async () => {
-    const res = await handleCreatePackage(productId);
+    await handleCreatePackage(productId);
+    setAddedToCart(true);
   };
 
-  if (addPackageLoading) return <ProductLoader />
+  if (productLoading || addPackageLoading || !mainInfo || !activeMedia) return <ProductLoader />;
 
-
+  // Helper calculation for full-width demo iframe container widths
+  const getViewportWidthClass = () => {
+    switch (viewportMode) {
+      case 'mobile':
+        return 'w-[375px] h-[667px] my-4 rounded-2xl border-4 border-zinc-800 shadow-2xl';
+      case 'tablet':
+        return 'w-[768px] h-[720px] my-4 rounded-xl border-2 border-zinc-800 shadow-xl';
+      case 'desktop':
+      default:
+        return 'w-full h-[650px]';
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased py-5 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-12">
+    <div className="min-h-screen bg-[#0C0906] text-zinc-100 antialiased py-6 px-4 sm:px-6 lg:px-8 selection:bg-amber-500 selection:text-white">
+      <div className="max-w-7xl mx-auto space-y-10">
 
-        <Link to={`/`} className="bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 transition-colors rounded-full p-2 inline-flex items-center gap-1 text-sm font-medium mb-4">
-          <ArrowLeft />
+        {/* Top Back Navigation */}
+        <Link
+          to="/"
+          className="bg-[#16120e] hover:bg-zinc-800 border border-amber-500/20 text-zinc-300 hover:text-white transition-colors rounded-full px-4 py-2 inline-flex items-center gap-2 text-sm font-medium mb-2 shadow-lg"
+        >
+          <ArrowLeft className="w-4 h-4" />
           Back to Dashboard
         </Link>
+
         {/* Main Product Section */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 lg:p-8">
+        <div className="bg-[#16120e] rounded-2xl shadow-2xl shadow-black/60 border border-amber-500/20 p-6 lg:p-8 space-y-10">
+          
+          {/* Top Half: Media Gallery & Purchase Controls */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
             {/* Left Column: Media Gallery */}
             <div className="lg:col-span-7 space-y-4">
               {/* Active Display Window */}
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-slate-950 border border-slate-200 shadow-inner group">
-                {activeMedia.type === 'video' ? (
-                  <video
-                    src={activeMedia.url}
-                    controls
-                    autoPlay
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black border border-zinc-800/80 shadow-inner group">
+                {activeMedia.type === 'video' && (
+                  <video src={activeMedia.url} controls autoPlay className="w-full h-full object-cover" />
+                )}
+
+                {activeMedia.type === 'image' && (
                   <img
                     src={activeMedia.url}
                     alt={mainInfo.title}
-                    className="w-full h-full object-fit transition-all duration-300 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-all duration-300 group-hover:scale-105"
                   />
                 )}
-                <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide">
+
+                <span className="absolute top-3 left-3 bg-[#0C0906]/80 backdrop-blur-md text-amber-400 text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide border border-amber-500/20">
                   {activeMedia.type === 'video' ? 'Video Demo' : 'Image Preview'}
                 </span>
               </div>
 
               {/* Thumbnails Strip */}
-              <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-300">
+              <div className="flex items-center gap-3 overflow-x-auto pb-2">
                 {galleryList.map((item, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveMedia(item)}
-                    className={`relative flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${activeMedia.url === item.url
-                      ? 'border-indigo-600 scale-95 shadow-md'
-                      : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
-                      }`}
+                    className={`relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
+                      activeMedia.url === item.url
+                        ? 'border-amber-500 scale-95 shadow-lg shadow-amber-500/20'
+                        : 'border-zinc-800 hover:border-zinc-700 opacity-60 hover:opacity-100'
+                    }`}
                   >
-                    {item.type === 'video' ? (
-                      <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center text-white">
-                        <Play className="w-5 h-5 fill-white" />
+                    {item.type === 'video' && (
+                      <div className="w-full h-full bg-zinc-900 flex flex-col items-center justify-center text-zinc-300">
+                        <Play className="w-5 h-5 fill-current" />
                         <span className="text-[10px] mt-1 font-medium">Video</span>
                       </div>
-                    ) : (
-                      <img src={item.url} alt="" className="w-full h-full object-cover" />
                     )}
+                    {item.type === 'image' && <img src={item.url} alt="" className="w-full h-full object-cover" />}
                   </button>
                 ))}
               </div>
@@ -166,76 +214,63 @@ export default function ProductDetailPage() {
               <div className="space-y-4">
                 {/* Category & Status */}
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
-                    <Tag className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <Tag className="w-3.5 h-3.5 text-amber-500" />
                     {mainInfo.category}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-zinc-400">
                     Updated {new Date(mainInfo.updatedAt).toLocaleDateString()}
                   </span>
                 </div>
 
                 {/* Title */}
-                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight capitalize">
+                <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight capitalize">
                   {mainInfo.title}
                 </h1>
 
                 {/* Price Display */}
                 <div className="flex items-baseline gap-2 pt-1">
-                  <span className="text-3xl sm:text-4xl font-black text-slate-900">
-                        {formatPrice(mainInfo.price.amount, mainInfo.price.currency)}
+                  <span className="text-3xl sm:text-4xl font-black text-amber-500">
+                    {formatPrice(mainInfo.price.amount, mainInfo.price.currency)}
                   </span>
-                  <span className="text-sm font-semibold text-slate-500 uppercase tracking-wider">
+                  <span className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
                     {mainInfo.price.currency}
                   </span>
                 </div>
 
-                {/* Live Preview Button */}
-                {mediaInfo.liveLink && (
-                  <a
-                    href={mediaInfo.liveLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors"
-                  >
-                    <Globe className="w-4 h-4" />
-                    View Live Preview Demo
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                )}
-
                 {/* Description */}
-                <p className="text-slate-600 text-sm leading-relaxed border-t border-slate-100 pt-4">
+                <p className="text-zinc-300 text-sm leading-relaxed border-t border-zinc-800/80 pt-4">
                   {mainInfo.description}
                 </p>
 
                 {/* Feature Bullet Points */}
-                <ul className="space-y-2 text-sm text-slate-600 pt-2">
+                <ul className="space-y-2 text-sm text-zinc-400 pt-2">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Complete source code & assets included
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Complete source code & assets included
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" /> High-performance GSAP animations
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" /> High-performance GSAP animations
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Fully responsive across all devices
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Fully responsive across all devices
                   </li>
                 </ul>
               </div>
 
               {/* Action Buttons */}
-              <div className="space-y-3 pt-4 border-t border-slate-100">
+              <div className="space-y-3 pt-4 border-t border-zinc-800/80">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={handleAddToCart}
-                    className={`w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border transition-all ${addedToCart
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                      : 'bg-white border-slate-300 hover:bg-slate-50 text-slate-800'
-                      }`}
+                    className={`w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border transition-all ${
+                      addedToCart
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        : 'bg-zinc-800/80 border-zinc-700/50 hover:bg-zinc-700 text-zinc-100 shadow-md'
+                    }`}
                   >
                     {addedToCart ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Added to Package
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Added to Package
                       </>
                     ) : (
                       <>
@@ -244,69 +279,169 @@ export default function ProductDetailPage() {
                     )}
                   </button>
 
-                  {/* Buy Button */}
                   <BuyButton productId={productId} user={user} />
                 </div>
 
-                <div className="flex items-center justify-center gap-2 text-xs text-slate-400 pt-1">
-                  <ShieldCheck className="w-4 h-4 text-slate-400" /> Secure payment processing & immediate digital download
+                <div className="flex items-center justify-center gap-2 text-xs text-zinc-400 pt-1">
+                  <ShieldCheck className="w-4 h-4 text-amber-500" /> Secure payment processing & immediate digital download
                 </div>
               </div>
 
               {/* Seller Information Card */}
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex items-start gap-4">
+              <div className="bg-[#0C0906]/80 rounded-xl p-4 border border-zinc-800/80 flex items-start gap-4">
                 <img
                   src={mainInfo.seller.profileImage}
                   alt={mainInfo.seller.brandName}
-                  className="w-12 h-12 rounded-full object-cover border border-slate-300 flex-shrink-0"
+                  className="w-12 h-12 rounded-full object-cover border border-zinc-700 flex-shrink-0"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <Store className="w-3.5 h-3.5 text-slate-400" />
-                    <h4 className="text-sm font-bold text-slate-900 truncate">
-                      {mainInfo.seller.brandName}
-                    </h4>
+                    <Store className="w-3.5 h-3.5 text-amber-500" />
+                    <h4 className="text-sm font-bold text-white truncate">{mainInfo.seller.brandName}</h4>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
-                    {mainInfo.seller.description}
-                  </p>
+                  <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">{mainInfo.seller.description}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Dedicated Full-Width Bottom Section: Live Interactive Preview */}
+          {mediaInfo?.liveLink && (
+            <div className="pt-8 border-t border-amber-500/20 space-y-4">
+              {/* Header Bar Controls for Live Preview */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#0C0906] p-4 rounded-xl border border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-amber-500" />
+                  <h3 className="text-lg font-bold text-white">Live Website Preview</h3>
+                  <span className="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 hidden md:inline-block">
+                    Interactive Demo
+                  </span>
+                </div>
+
+                {/* Device Viewport Toggle Controls */}
+                <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                  <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-1 gap-1">
+                    <button
+                      onClick={() => setViewportMode('desktop')}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
+                        viewportMode === 'desktop'
+                          ? 'bg-amber-600 text-white shadow-md'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                      title="Desktop View"
+                    >
+                      <Monitor className="w-4 h-4" />
+                      <span className="hidden md:inline">Desktop</span>
+                    </button>
+                    <button
+                      onClick={() => setViewportMode('tablet')}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
+                        viewportMode === 'tablet'
+                          ? 'bg-amber-600 text-white shadow-md'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                      title="Tablet View"
+                    >
+                      <Tablet className="w-4 h-4" />
+                      <span className="hidden md:inline">Tablet</span>
+                    </button>
+                    <button
+                      onClick={() => setViewportMode('mobile')}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
+                        viewportMode === 'mobile'
+                          ? 'bg-amber-600 text-white shadow-md'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                      title="Mobile View"
+                    >
+                      <Smartphone className="w-4 h-4" />
+                      <span className="hidden md:inline">Mobile</span>
+                    </button>
+                  </div>
+
+                  <a
+                    href={mediaInfo.liveLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-amber-400 border border-zinc-700/50 transition-colors shrink-0"
+                  >
+                    Open Fullsite <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               </div>
 
+              {/* Full-width Responsive Demo Iframe Wrapper */}
+              <div className="relative w-full bg-[#0C0906] rounded-xl border border-zinc-800 overflow-hidden flex justify-center items-center">
+                <div className={`transition-all duration-300 relative ${getViewportWidthClass()}`}>
+                  <iframe
+                    key={mediaInfo.liveLink}
+                    src={mediaInfo.liveLink}
+                    title="Live product preview"
+                    className="w-full h-full bg-white rounded-lg"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    onLoad={() => setIframeLoading(false)}
+                  />
+
+                  {/* Loading indicator */}
+                  {iframeLoading && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0C0906]/95 z-10">
+                      <RefreshCw className="w-6 h-6 text-amber-500 animate-spin" />
+                      <span className="text-xs text-zinc-400">Loading interactive preview…</span>
+                    </div>
+                  )}
+
+                  {/* Warning banner for slow framing / CSP blocks */}
+                  {iframeSlow && (
+                    <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-3 bg-[#0C0906]/95 border border-amber-500/40 rounded-lg px-4 py-2.5 shadow-xl">
+                      <div className="flex items-center gap-2 text-xs text-amber-300 min-w-0">
+                        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">Taking a while — preview may be blocked by security policy.</span>
+                      </div>
+                      <a
+                        href={mediaInfo.liveLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-shrink-0 flex items-center gap-1 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-500 px-3 py-1.5 rounded-md transition-colors"
+                      >
+                        Open in new tab <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Related Products Section */}
         <div className="space-y-6 pt-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between border-b border-amber-500/20 pb-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                Related Products
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <h2 className="text-xl sm:text-2xl font-bold text-white">Related Products</h2>
+              <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
                 Handpicked frontend templates and UI kits you might like
               </p>
             </div>
-            <button className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+            <button className="text-sm font-semibold text-amber-500 hover:text-amber-400 flex items-center gap-1">
               View All <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* 5 Random Dummy Products Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {dummyRelatedProducts.map((prod) => (
               <div
                 key={prod.id}
-                className="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 flex flex-col"
+                className="group bg-[#16120e] rounded-xl border border-amber-500/20 overflow-hidden hover:border-amber-500/50 hover:shadow-xl hover:shadow-amber-500/5 transition-all duration-200 flex flex-col"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-black relative">
                   <img
                     src={prod.image}
                     alt={prod.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded text-[11px] font-bold text-slate-800 shadow-sm flex items-center gap-1">
+                  <div className="absolute top-2 right-2 bg-[#0C0906]/90 backdrop-blur-sm px-2 py-0.5 rounded text-[11px] font-bold text-zinc-200 border border-amber-500/20 flex items-center gap-1">
                     <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                     {prod.rating}
                   </div>
@@ -314,19 +449,17 @@ export default function ProductDetailPage() {
 
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-500">
                       {prod.category}
                     </span>
-                    <h3 className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 mt-0.5">
+                    <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-amber-400 transition-colors line-clamp-1 mt-0.5">
                       {prod.title}
                     </h3>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span className="text-base font-extrabold text-slate-900">
-                      ${prod.price}
-                    </span>
-                    <button className="text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg transition-colors">
+                  <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80">
+                    <span className="text-base font-extrabold text-white">${prod.price}</span>
+                    <button className="text-xs font-semibold text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-amber-600 px-2.5 py-1.5 rounded-lg transition-colors border border-zinc-700/40">
                       Details
                     </button>
                   </div>

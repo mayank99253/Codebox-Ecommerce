@@ -23,7 +23,7 @@ export default function CreateProductPage() {
   const [product, setProduct] = useState({
     title: '',
     description: '',
-    currency: 'USD',
+    currency: 'INR',
     amount: '',
   });
 
