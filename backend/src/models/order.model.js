@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const orderSchema = new mongoose.Schema({
     buyer: {
@@ -6,11 +6,21 @@ const orderSchema = new mongoose.Schema({
         ref: 'user',
         required: true,
     },
-    product: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'product',
-        required: true,
-    },
+    items: [{
+        product: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'product',
+            required: true,
+        },
+        price: {
+            type: Number,
+            required: true,
+        },
+        quantity: {
+            type: Number,
+            default: 1,
+        }
+    }],
     amount: {
         type: Number,
         default: 0,
@@ -27,7 +37,13 @@ const orderSchema = new mongoose.Schema({
         enum: ['created', 'paid', 'failed'],
         default: 'created'
     },
+    expiresAt: {
+        type: Date,
+        required: true,
+    }
 }, { timestamps: true });
 
-export const orderModel = mongoose.model('order', orderSchema)
+// TTL index — MongoDB khud is field ki date pass hote hi document delete kar dega
+orderSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+export const orderModel = mongoose.model('order', orderSchema)

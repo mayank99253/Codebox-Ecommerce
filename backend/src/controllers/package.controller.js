@@ -11,8 +11,19 @@ export const addProductInPackage = async (req, res) => {
 
         if (!mongoose.Types.ObjectId.isValid(productId)) return errorHandle(res, 400, 'Invalid Product ID');
 
-        const product = await productModel.findById(productId);
+        const product = await productModel.findById(productId).populate({
+            path: 'seller',
+            select: 'id',
+            populate: {
+                path: "seller",
+                select: 'id'
+            }
+        })
         if (!product) return errorHandle(res, 404, 'Product not found');
+
+        const sellerId = product.seller.seller._id;
+    if(userId.toString() === sellerId.toString()) return errorHandle(res, 400 , "Seller can't add own Products in Package")
+        
         if (product.hasVariants === false) return errorHandle(res, 404, 'Product has no Variant');
 
         // current price of the product in USD
@@ -24,10 +35,10 @@ export const addProductInPackage = async (req, res) => {
             packagProd = await packageModel.create({
                 user: userId,
                 items: [{ product: productId }],
-                totalPrice: [{
+                totalPrice: {
                     amount: Math.round(amount),
-                    currency: 'USD'
-                }]
+                    currency: 'INR'
+                }
             });
         } else {
             // validate if the product already exists in the package
@@ -36,10 +47,10 @@ export const addProductInPackage = async (req, res) => {
             }
 
             packagProd.items.push({ product: productId });
-            packagProd.totalPrice[0].amount = Math.round(amount + packagProd.totalPrice[0].amount);
+            packagProd.totalPrice.amount = Math.round(amount + packagProd.totalPrice.amount);
             await packagProd.save();
         }
-        
+
 
         return res.status(200).json({
             message: "Product added in to the Package",
@@ -51,7 +62,39 @@ export const addProductInPackage = async (req, res) => {
         return errorHandle(res, 500, 'Internal Server Error');
     }
 }
+export const removeProductFromPackage = async (req, res) => {
+    try {
+        const { productId } = req.params;
+        const userId = req.user._id;
 
+        const userPackage = await packageModel.findOneAndUpdate(
+            { user: userId },
+            { $pull: { items: { product: productId } } },
+            { new: true }
+        );
+
+        if (!userPackage) {
+            return errorHandle(res, 404, 'Package Not Found')
+        }
+
+        // recalculate totalPrice after removal
+        const populatedPackage = await packageModel
+            .findById(userPackage._id)
+            .populate('items.product');
+
+        let total = 0;
+        populatedPackage.items.forEach(item => {
+            total += item.product.price * item.quantity;
+        });
+
+        populatedPackage.totalPrice.amount = total;
+        await populatedPackage.save();
+
+        res.status(200).json({ message: "Product removed", package: populatedPackage });
+    } catch (error) {
+        return errorHandle(res, 500, 'Internal Server Error')
+    }
+};
 export const getPackage = async (req, res) => {
     try {
         const userId = req.user._id;

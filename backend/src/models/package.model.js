@@ -22,16 +22,16 @@ const packageSchema = new mongoose.Schema({
         default: 1
     }
     }],
-    totalPrice: [{
+    totalPrice: {
         amount: {
             type: Number,
             default: 0
         },
         currency: {
             type: String,
-            default: 'USD'
+            default: 'INR'
         }
-    }]
+    }
 });
 
 export const packageModel = mongoose.model('package', packageSchema);

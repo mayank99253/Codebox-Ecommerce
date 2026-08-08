@@ -2,6 +2,7 @@ import axios from 'axios';
 import { ENV } from '../config/env.js';
 
 export const getUSDConvertedAmount = async (amount, fromCurrency) => {
+  if (fromCurrency.toUpperCase() === 'INR') return amount;
   if (fromCurrency.toUpperCase() === 'USD') return amount;
 
   const { data } = await axios.get('https://api.currencyfreaks.com/v2.0/rates/latest', {

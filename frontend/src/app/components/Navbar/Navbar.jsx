@@ -1,6 +1,6 @@
 import React from 'react'
 import Profile from '../../feature/profile/pages/profile'
-import { ShoppingBag, ShoppingCart, User } from 'lucide-react'
+import { LayoutDashboard, ShoppingBag, ShoppingCart, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Moon } from 'lucide-react';
 import { useSelector } from 'react-redux';
@@ -22,7 +22,7 @@ const Navbar = () => {
             className="p-1 hover:text-white flex gap-2 h-8 w-36 items-center justify-center transition-all duration-200"
             aria-label="Toggle theme"
           >
-            <ShoppingBag size={21} />DASHBOARD
+            <LayoutDashboard size={21} />DASHBOARD
           </Link>
         </div>}
 

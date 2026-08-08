@@ -46,7 +46,9 @@ export const loginController = async (req, res) => {
 
     const user = await userModel.findOne({
       $or: [{ email: identifier }, { contact: identifier }]
-    }).select("+password")
+    }).select("+password");
+
+    if(user.setPassword === false) return errorHandle(res, 400, "You haven't set your password")
 
     if (!user) return errorHandle(res, 401, "Invalid Creadentials");
 

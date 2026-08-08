@@ -8,6 +8,7 @@ import {
     Trash2,
     Layers,
     Code2,
+    IndianRupee,
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useProduct } from '../hook/useProduct';
@@ -107,7 +108,7 @@ export default function MyProducts() {
 
             {/* Product List Table */}
             {filteredProducts.length > 0 ? (
-                <div className="bg-[#16120e] rounded-2xl border border-amber-900/20 shadow-xl overflow-hidden">
+                <div className="bg-[#16120e] rounded-2xl border border-amber-900/20 shadow-xl">
                     <div className="overflow-x-visible">
                         <table className="w-full text-left text-sm text-amber-100/70">
                             <thead className="bg-[#100d0a] text-xs font-semibold uppercase text-amber-200/40 border-b border-amber-900/20">
@@ -153,8 +154,8 @@ export default function MyProducts() {
                                             </td>
 
                                             {/* Price */}
-                                            <td className="px-6 py-4 font-bold text-amber-100">
-                                                {product.price?.amount}{product.price?.currency}
+                                            <td className="px-6 py-4 font-bold text-amber-100 flex justify-center mt-2 items-center">
+                                               {product.price?.currency === 'INR' ? <IndianRupee size={16} /> : ""} {product.price?.amount}
                                             </td>
 
                                             {/* Sales Count */}
