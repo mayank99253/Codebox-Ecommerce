@@ -22,6 +22,8 @@ import ProfileOverview from "./feature/profile/shared/ProfileOverview";
 import BecomeSeller from "./feature/profile/shared/BecomeSeller";
 import UpdateProfile from "./feature/profile/shared/UpdateProfile";
 import TrackOrder from "./feature/order/pages/TrackOrder";
+import StoreDetail from "./feature/feature/pages/StoreDetail";
+import HistoryOrder from "./feature/profile/shared/HistoryOrder";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -50,7 +52,8 @@ export const router = (user, seller) => createBrowserRouter([
         children: [
             { index: true, element: <ProfileOverview /> },
             { path: 'become-seller', element: <BecomeSeller /> },
-            { path: 'update-profile', element: <UpdateProfile /> }
+            { path: 'update-profile', element: <UpdateProfile /> },
+            { path: 'order-history', element: <HistoryOrder /> }
         ]
     },
     {
@@ -82,6 +85,10 @@ export const router = (user, seller) => createBrowserRouter([
     {
         path: '/product/:productId',
         element: user ? <ProductDetailPage /> : <Navigate to="/login" replace />
+    },
+    {
+        path: '/store/:sellerId',
+        element: user ? <StoreDetail /> : <Navigate to="/login" replace />
     },
     {
         path: '/package',

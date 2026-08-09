@@ -7,7 +7,11 @@ const featureSlice = createSlice({
         productLoading: false,
         productError: null,
         allProducts: [],
-        allProductsLoading: false
+        allProductsLoading: false,
+
+        sellerById : null,
+        sellerProducts : [],
+        sellerLaoding: false,
     },
     reducers: {
         setCurrentProduct(state, action) {
@@ -20,9 +24,15 @@ const featureSlice = createSlice({
             state.productError = action.payload;
         },
         setAllProducts: (state, action) => { state.allProducts = action.payload },
-        setAllProductsLoading: (state, action) => { state.allProductsLoading = action.payload }
+        setAllProductsLoading: (state, action) => { state.allProductsLoading = action.payload },
+
+        setSellerById: (state, action) => { state.sellerById = action.payload },
+        setSellerProducts: (state, action) => { state.sellerProducts = action.payload },
+        setSellerLaoding: (state, action) => { state.sellerLaoding = action.payload },
     }
 });
 
-export const { setCurrentProduct, setProductError, setProductLoading , setAllProducts , setAllProductsLoading} = featureSlice.actions;
+export const { setCurrentProduct, setProductError, setProductLoading , setAllProducts , setAllProductsLoading,
+    setSellerById , setSellerProducts , setSellerLaoding ,
+} = featureSlice.actions;
 export default featureSlice.reducer;

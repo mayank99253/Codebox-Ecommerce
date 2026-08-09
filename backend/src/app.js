@@ -16,6 +16,8 @@ import { packageRouter } from "./routes/package.route.js";
 import { orderRouter } from "./routes/order.route.js";
 import { profileRouter} from "./routes/profile.route.js";
 import { handleWebhook } from "./controllers/order.controller.js";
+import { productReviewRouter } from "./routes/productReview.route.js"
+import { storeReviewRouter } from "./routes/storeReview.route.js"
 
 export const app = express()
 
@@ -64,4 +66,6 @@ app.use("/api/feature/v1", featureRouter);
 app.use("/api/package/v1", packageRouter);
 app.use('/api/order/v1' , orderRouter);
 app.use('/api/profile/v1' , profileRouter);
+app.use('/api/product/review/v1' , productReviewRouter);
+app.use('/api/store/review/v1' , storeReviewRouter);
 app.get('/',(req, res) =>{res.send("API Successfully")});

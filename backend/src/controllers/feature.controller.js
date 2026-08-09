@@ -1,6 +1,8 @@
 import { errorHandle } from "../errors/errorHandle.js";
 import { productModel } from "../models/product.model.js";
 import { variantModel } from "../models/variant.model.js";
+import {sellerModel} from "../models/seller.model.js"
+import mongoose from "mongoose";
 
 export const getProductById = async (req, res) => {
     try {
@@ -47,3 +49,22 @@ export const getAllProduct = async (req, res) => {
         return errorHandle(res, 500, "Internal Server Error");
     }
 };
+
+export const getSellerById = async (req, res) => {
+    try {
+        const {sellerId} = req.params;
+        if(!mongoose.Types.ObjectId.isValid(sellerId)) return errorHandle(res , 400 ,'Invalid Seller ID');
+        const seller = await sellerModel.findById(sellerId)
+        if(!seller) return errorHandle(res, 404 ,'Seller Not Found');
+        const products = await productModel.find({seller : sellerId , hasVariants : true}).select('title description price category coverImage')
+
+        return res.status(200).json({
+            message : "Fetching Seller Product Successfully",
+            products : products.length === 0 ? [] :  products,
+            seller : seller
+        })
+    } catch (error) {
+        console.error(error)
+        return errorHandle(res, 500, 'Internal Server Error');
+    }
+}

@@ -5,7 +5,6 @@ import { useOrder } from "../hook/useOrder.js";
 const BuyButton = ({ productId, user }) => {
     const { handleCreateOrder} = useOrder();
     const { orderLoading ,orderError } = useSelector((s) => s.order)
-    console.log(orderError)
 
     return (
         <div>

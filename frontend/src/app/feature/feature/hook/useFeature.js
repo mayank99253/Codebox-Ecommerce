@@ -1,6 +1,6 @@
 import { useDispatch } from "react-redux"
-import { setAllProducts, setAllProductsLoading, setCurrentProduct, setProductError, setProductLoading } from '../state/feature.slice.js'
-import { getAllProducts, getProductById } from "../service/feature.api.js"
+import { setAllProducts, setAllProductsLoading, setCurrentProduct, setProductError, setProductLoading, setSellerById, setSellerLaoding, setSellerProducts } from '../state/feature.slice.js'
+import { getAllProducts, getProductById, getSellerById } from "../service/feature.api.js"
 import { toast } from "react-hot-toast"
 import { useCallback } from "react"
 
@@ -13,7 +13,8 @@ export const useFeature = () => {
             dispatch(setProductError(null));
             const data = await getProductById(productId);
             dispatch(setCurrentProduct([...data.fullProduct]));
-            return data.fullProduct;
+            return data.message;
+
         } catch (error) {
             dispatch(setProductError(error));
             toast.error(error);
@@ -28,7 +29,7 @@ export const useFeature = () => {
             dispatch(setProductError(null));
             const data = await getAllProducts()
             dispatch(setAllProducts([...data.variantProduct]));
-            return data
+            return data.message
         } catch (error) {
             dispatch(setProductError(error));
         } finally {
@@ -36,8 +37,25 @@ export const useFeature = () => {
         }
     }, [dispatch])
 
+    const handleGetSellerById = async (sellerId) => {
+          try {
+            dispatch(setSellerLaoding(true));
+            dispatch(setProductError(null));
+            const data = await getSellerById(sellerId);
+            dispatch(setSellerById(data.seller));
+            dispatch(setSellerProducts([...data.products]));
+            return data.message;
+        } catch (error) {
+            dispatch(setProductError(error));
+            toast.error(error);
+        } finally {
+            dispatch(setSellerLaoding(false))
+        }
+    }
+
     return {
         handleGetProductById,
-        handleGetAllProducts
+        handleGetAllProducts,
+        handleGetSellerById
     }
 }

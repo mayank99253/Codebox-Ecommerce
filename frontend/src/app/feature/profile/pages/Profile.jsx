@@ -8,6 +8,7 @@ import {
   LogOut,
   User as UserIcon,
   CircleArrowLeft,
+  HistoryIcon,
 } from 'lucide-react';
 import { useAuth } from '../../auth/hook/useAuth';
 
@@ -20,6 +21,7 @@ const ProfileLayout = () => {
   const navItems = [
     { path: '/profile', label: 'Overview', icon: UserIcon, end: true },
     { path: 'update-profile', label: 'Update Profile', icon: Settings },
+    { path: 'order-history', label: 'Order History', icon: HistoryIcon },
     { path: 'become-seller', label: 'Become Seller', icon: ShoppingBag },
   ];
 

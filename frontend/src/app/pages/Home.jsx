@@ -25,7 +25,7 @@ const Home = () => {
   const { user } = useSelector((s) => s.auth);
   const { seller } = useSelector((s) => s.seller);
   const { handleGetSeller } = useSeller();
-  const { handleGetAllProducts, handleGetProductById } = useFeature();
+  const { handleGetAllProducts, handleGetProductById} = useFeature();
   const { allProductsLoading, allProducts, productLoading } = useSelector((s) => s.feature);
 
   useEffect(() => {
@@ -52,11 +52,12 @@ const Home = () => {
 
   const handleGetProduct = async (productId) => {
     const res = await handleGetProductById(productId);
-    console.log(res, productId);
     if (res) {
       navigate(`/product/${productId}`);
     }
   };
+
+
 
   const variantList = allProducts || [];
 
