@@ -16,3 +16,11 @@ export const getAllProducts = async () => {
         throw error.response?.data?.message || 'Failed To Load Product';
     }
 }
+export const getSellerById = async (sellerId) => {
+    try {
+        const res = await AxiosInstance.get(`/feature/v1/get-seller/${sellerId}`);
+        return res.data;
+    } catch (error) {
+        throw error.response?.data?.message || 'Failed To Load Store';
+    }
+}

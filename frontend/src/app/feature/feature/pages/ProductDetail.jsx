@@ -16,13 +16,18 @@ import {
   Monitor,
   Smartphone,
   Tablet,
-  Maximize2
+  MessageSquareText,
+  Trash2,
+  CornerDownRight,
+  Plus
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProductLoader from '../../../components/loaders/ProductLoader';
 import { usePackage } from '../../package/hook/usePackage';
 import BuyButton from '../../order/components/BuyButton';
+import { useFeature } from '../hook/useFeature';
+import { useProductReview } from '../../productReview/hook/useProductReview';
 
 // Dummy Data for 5 Related Products
 const dummyRelatedProducts = [
@@ -69,11 +74,16 @@ const dummyRelatedProducts = [
 ];
 
 export default function ProductDetailPage() {
+  const { handleGetAllProductReview, handleAddProductReview, handleDeleteProductReview, handleReplySellerToReview } = useProductReview();
+  const { productReviews } = useSelector((s) => s.productReview);
   const { productId } = useParams();
   const { handleCreatePackage } = usePackage();
-  const { currentProduct, productLoading } = useSelector((s) => s.feature);
+  const { currentProduct, productLoading, sellerLaoding } = useSelector((s) => s.feature);
   const { user } = useSelector((s) => s.auth);
   const { addPackageLoading } = useSelector((s) => s.package);
+  const { seller } = useSelector((s) => s.seller);
+  const { handleGetSellerById } = useFeature();
+  const navigate = useNavigate();
 
   const [activeMedia, setActiveMedia] = useState(null);
   const [addedToCart, setAddedToCart] = useState(false);
@@ -82,17 +92,33 @@ export default function ProductDetailPage() {
   const [viewportMode, setViewportMode] = useState('desktop'); // 'desktop' | 'tablet' | 'mobile'
   const iframeTimerRef = useRef(null);
 
+  // Form & Reply local states
+  const [showForm, setShowForm] = useState(false);
+  const [comment, setComment] = useState('');
+  const [rating, setRating] = useState(5);
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [replyText, setReplyText] = useState('');
+
+  console.log(currentProduct)
+
   const mainInfo = currentProduct?.[0];
   const mediaInfo = currentProduct?.[1];
+
+  // Check if active user is seller of this product
+  const isOwner = mainInfo?.seller?._id === seller._id
 
   // Build gallery only once product data exists
   const galleryList = mainInfo
     ? [
-        { type: 'image', url: mainInfo?.coverImage, label: 'Cover' },
-        ...(mediaInfo?.images || []).map((img, i) => ({ type: 'image', url: img, label: `Preview ${i + 1}` })),
-        ...(mediaInfo?.demoVideo ? [{ type: 'video', url: mediaInfo?.demoVideo, label: 'Demo Video' }] : [])
-      ]
+      { type: 'image', url: mainInfo?.coverImage, label: 'Cover' },
+      ...(mediaInfo?.images || []).map((img, i) => ({ type: 'image', url: img, label: `Preview ${i + 1}` })),
+      ...(mediaInfo?.demoVideo ? [{ type: 'video', url: mediaInfo?.demoVideo, label: 'Demo Video' }] : [])
+    ]
     : [];
+
+  useEffect(() => {
+    handleGetAllProductReview(productId);
+  }, [handleGetAllProductReview, productId]);
 
   // Set default active media once gallery is ready
   useEffect(() => {
@@ -130,6 +156,22 @@ export default function ProductDetailPage() {
     setAddedToCart(true);
   };
 
+  const submitReviewHandler = async (e) => {
+    e.preventDefault();
+    if (!comment.trim()) return;
+    await handleAddProductReview(productId, comment, rating );
+    setComment('');
+    setRating(5);
+    setShowForm(false);
+  };
+
+  const submitReplyHandler = async (reviewId) => {
+    if (!replyText.trim()) return;
+    await handleReplySellerToReview(productId ,reviewId,replyText);
+    setReplyText('');
+    setReplyingTo(null);
+  };
+
   if (productLoading || addPackageLoading || !mainInfo || !activeMedia) return <ProductLoader />;
 
   // Helper calculation for full-width demo iframe container widths
@@ -144,6 +186,15 @@ export default function ProductDetailPage() {
         return 'w-full h-[650px]';
     }
   };
+
+  const handleGetSellerStore = async (sellerId) => {
+    const res = await handleGetSellerById(sellerId);
+    if (res) {
+      navigate(`/store/${sellerId}`);
+    }
+  };
+
+  if (sellerLaoding) return <ProductLoader />;
 
   return (
     <div className="min-h-screen bg-[#0C0906] text-zinc-100 antialiased py-6 px-4 sm:px-6 lg:px-8 selection:bg-amber-500 selection:text-white">
@@ -160,7 +211,7 @@ export default function ProductDetailPage() {
 
         {/* Main Product Section */}
         <div className="bg-[#16120e] rounded-2xl shadow-2xl shadow-black/60 border border-amber-500/20 p-6 lg:p-8 space-y-10">
-          
+
           {/* Top Half: Media Gallery & Purchase Controls */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
 
@@ -191,11 +242,10 @@ export default function ProductDetailPage() {
                   <button
                     key={idx}
                     onClick={() => setActiveMedia(item)}
-                    className={`relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
-                      activeMedia.url === item.url
-                        ? 'border-amber-500 scale-95 shadow-lg shadow-amber-500/20'
-                        : 'border-zinc-800 hover:border-zinc-700 opacity-60 hover:opacity-100'
-                    }`}
+                    className={`relative flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${activeMedia.url === item.url
+                      ? 'border-amber-500 scale-95 shadow-lg shadow-amber-500/20'
+                      : 'border-zinc-800 hover:border-zinc-700 opacity-60 hover:opacity-100'
+                      }`}
                   >
                     {item.type === 'video' && (
                       <div className="w-full h-full bg-zinc-900 flex flex-col items-center justify-center text-zinc-300">
@@ -262,11 +312,10 @@ export default function ProductDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={handleAddToCart}
-                    className={`w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border transition-all ${
-                      addedToCart
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : 'bg-zinc-800/80 border-zinc-700/50 hover:bg-zinc-700 text-zinc-100 shadow-md'
-                    }`}
+                    className={`w-full py-3 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border transition-all ${addedToCart
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                      : 'bg-zinc-800/80 border-zinc-700/50 hover:bg-zinc-700 text-zinc-100 shadow-md'
+                      }`}
                   >
                     {addedToCart ? (
                       <>
@@ -288,7 +337,9 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Seller Information Card */}
-              <div className="bg-[#0C0906]/80 rounded-xl p-4 border border-zinc-800/80 flex items-start gap-4">
+              <div
+                onClick={() => { handleGetSellerStore(mainInfo.seller._id); }}
+                className="bg-[#0C0906]/80 rounded-xl p-4 border border-zinc-800/80 flex items-start gap-4 hover:scale-[0.98] cursor-pointer transition-all duration-200">
                 <img
                   src={mainInfo.seller.profileImage}
                   alt={mainInfo.seller.brandName}
@@ -323,11 +374,10 @@ export default function ProductDetailPage() {
                   <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-1 gap-1">
                     <button
                       onClick={() => setViewportMode('desktop')}
-                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
-                        viewportMode === 'desktop'
-                          ? 'bg-amber-600 text-white shadow-md'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${viewportMode === 'desktop'
+                        ? 'bg-amber-600 text-white shadow-md'
+                        : 'text-zinc-400 hover:text-white'
+                        }`}
                       title="Desktop View"
                     >
                       <Monitor className="w-4 h-4" />
@@ -335,11 +385,10 @@ export default function ProductDetailPage() {
                     </button>
                     <button
                       onClick={() => setViewportMode('tablet')}
-                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
-                        viewportMode === 'tablet'
-                          ? 'bg-amber-600 text-white shadow-md'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${viewportMode === 'tablet'
+                        ? 'bg-amber-600 text-white shadow-md'
+                        : 'text-zinc-400 hover:text-white'
+                        }`}
                       title="Tablet View"
                     >
                       <Tablet className="w-4 h-4" />
@@ -347,11 +396,10 @@ export default function ProductDetailPage() {
                     </button>
                     <button
                       onClick={() => setViewportMode('mobile')}
-                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${
-                        viewportMode === 'mobile'
-                          ? 'bg-amber-600 text-white shadow-md'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
+                      className={`p-1.5 rounded-md flex items-center gap-1.5 text-xs font-medium transition-all ${viewportMode === 'mobile'
+                        ? 'bg-amber-600 text-white shadow-md'
+                        : 'text-zinc-400 hover:text-white'
+                        }`}
                       title="Mobile View"
                     >
                       <Smartphone className="w-4 h-4" />
@@ -469,6 +517,201 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
+        {/* Reviews Section */}
+        <div className="bg-[#16120e] rounded-2xl border border-amber-500/20 p-6 lg:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/20 pb-4">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                Customer Reviews
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  {productReviews.length}
+                </span>
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+                Read authentic feedback from buyers or share your thoughts
+              </p>
+            </div>
+            {seller?._id !== currentProduct?.[0]?.seller?._id && <button
+              onClick={() => setShowForm(!showForm)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm transition-all shadow-lg shadow-amber-500/10"
+            >
+              <Plus className="w-4 h-4" />
+              {showForm ? 'Cancel Review' : 'Add Review'}
+            </button>}
+          </div>
+
+          {/* Add Review Form */}
+          {showForm && (
+            <form onSubmit={submitReviewHandler} className="bg-[#0C0906] border border-zinc-800 rounded-xl p-5 space-y-4">
+              <h3 className="text-sm font-bold text-zinc-200">Leave Your Review</h3>
+
+              <div className="space-y-2">
+                <label className="text-xs text-zinc-400 font-medium block">Rating Stars ({rating} / 5)</label>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setRating(s)}
+                        className="p-1 text-amber-400 hover:scale-110 transition-transform"
+                      >
+                        <Star className={`w-5 h-5 ${s <= rating ? 'fill-amber-400' : 'text-zinc-600'}`} />
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="number"
+                    min="1"
+                    max="5"
+                    value={rating}
+                    onChange={(e) => setRating(Math.min(5, Math.max(1, Number(e.target.value))))}
+                    className="w-16 bg-zinc-900 border border-zinc-800 text-zinc-100 text-xs rounded-lg p-1.5 text-center focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs text-zinc-400 font-medium block">Message</label>
+                <textarea
+                  rows={3}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Share details about your experience with this product..."
+                  className="w-full bg-zinc-900 border border-zinc-800 text-zinc-100 text-xs rounded-lg p-3 focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs transition-colors"
+              >
+                Submit Review
+              </button>
+            </form>
+          )}
+
+          {/* Reviews Grid */}
+          <div className="overflow-x-scroll flex justify-center items-center  gap-5">
+            {productReviews.length === 0 ? (
+              <div className=" col-span-full flex flex-col items-center justify-center py-10 text-zinc-500">
+                <MessageSquareText className="w-8 h-8 mb-2 text-zinc-600" />
+                <p className="text-sm">No reviews yet. Be the first to leave one!</p>
+              </div>
+            ) : (
+              productReviews.map((review) => (
+                <div
+                  key={review._id}
+                  className="h-[40dvh] w-[20dvw] bg-[#0C0906] border border-zinc-800 rounded-xl p-5 aspect-square flex flex-col justify-between hover:border-amber-500/30 transition-all shadow-lg"
+                >
+                  <div className="space-y-3">
+                    {/* Buyer Header & Action Buttons */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-sm font-semibold flex-shrink-0">
+                          {review.buyer?.fullname?.charAt(0)?.toUpperCase() || 'U'}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-zinc-200 truncate">
+                            {review.buyer?.fullname || 'Anonymous'}
+                          </p>
+                          <p className="text-[10px] text-zinc-500">
+                            {new Date(review.createdAt).toLocaleDateString('en-US', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric'
+                            })}
+                          </p>
+                        </div>
+                      </div>
+
+                      {user._id === review.buyer._id && <button
+                        onClick={() => handleDeleteProductReview(productId,review._id)}
+                        className="text-zinc-500 hover:text-rose-400 p-1 rounded-md hover:bg-rose-500/10 transition-colors"
+                        title="Delete Review"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                      }
+                    </div>
+
+                    {/* Star Rating + Numeric */}
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`w-3.5 h-3.5 ${star <= review.rating
+                                ? 'fill-amber-400 text-amber-400'
+                                : 'fill-zinc-800 text-zinc-800'
+                              }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs font-bold text-amber-400">{review.rating}.0</span>
+                    </div>
+
+                    {/* Comment Body */}
+                    <p className="text-xs text-zinc-300 leading-relaxed line-clamp-4">
+                      "{review.comment}"
+                    </p>
+                  </div>
+
+                  {/* Seller Reply Box */}
+                  <div className="space-y-2 pt-2 border-t border-zinc-800/80">
+                    {review.sellerReply?.message ? (
+                      <div className="pl-3 border-l-2 border-amber-500/40 bg-zinc-900/60 rounded-r-lg p-2">
+                        <p className="text-[10px] font-semibold text-amber-400 mb-0.5">
+                          Seller Reply
+                        </p>
+                        <p className="text-xs text-zinc-400 line-clamp-2">
+                          {review.sellerReply.message}
+                        </p>
+                      </div>
+                    ) : isOwner ? (
+                      replyingTo === review._id ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={replyText}
+                            onChange={(e) => setReplyText(e.target.value)}
+                            placeholder="Write seller reply..."
+                            className="w-full bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs rounded-md p-2 focus:outline-none focus:border-amber-500"
+                          />
+                          <div className="flex justify-end gap-2">
+                            <button
+                              onClick={() => setReplyingTo(null)}
+                              className="px-2 py-1 text-[10px] text-zinc-400 hover:text-white"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => submitReplyHandler(review._id)}
+                              className="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-black font-semibold text-[10px] rounded-md"
+                            >
+                              Send Reply
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setReplyingTo(review._id)}
+                          className="flex items-center gap-1 text-[11px] font-medium text-amber-500 hover:text-amber-400 transition-colors"
+                        >
+                          <CornerDownRight className="w-3.5 h-3.5" />
+                          Reply as Seller
+                        </button>
+                      )
+                    ) : null}
+                  </div>
+
+                  {/* seller reply box */}
+
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
