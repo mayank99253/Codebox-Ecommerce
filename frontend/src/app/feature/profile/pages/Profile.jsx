@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   Package,
@@ -7,16 +7,16 @@ import {
   ShoppingBag,
   LogOut,
   User as UserIcon,
-  CircleArrowLeft,
   HistoryIcon,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../../auth/hook/useAuth';
 
 const ProfileLayout = () => {
   const { user } = useSelector((s) => s.auth);
   const { seller } = useSelector((s) => s.seller);
-  console.log(seller)
   const { handleLogout } = useAuth();
+  const navigate = useNavigate();
 
   const navItems = [
     { path: '/profile', label: 'Overview', icon: UserIcon, end: true },
@@ -26,10 +26,10 @@ const ProfileLayout = () => {
   ];
 
   return (
-    <div className="min-h-screen relative bg-[#0C0906] text-zinc-300 font-sans flex flex-col justify-evenly md:flex-row">
+    <div className="min-h-screen bg-[#0C0906] text-zinc-300 font-sans flex flex-col md:flex-row">
 
       {/* SIDEBAR */}
-      <aside className="h-[100vh] w-full md:w-64 bg-[#14100b] border-r border-amber-950/30 flex flex-col justify-between shrink-0">
+      <aside className="w-full md:w-64 md:h-screen md:sticky md:top-0 bg-[#14100b] border-r border-amber-950/30 flex flex-col justify-between shrink-0">
         <div>
           {/* Brand Logo */}
           <div className="h-16 flex items-center px-6 border-b border-amber-950/30">
@@ -37,7 +37,10 @@ const ProfileLayout = () => {
               <span className="p-1.5 bg-amber-600/20 text-amber-500 border border-amber-500/30 rounded-lg">
                 <Package className="w-5 h-5" />
               </span>
-              CodeBox <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">{user?.role === 'seller' ? "Seller" : "Buyer"}</span>
+              CodeBox{' '}
+              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                {user?.role === 'seller' ? 'Seller' : 'Buyer'}
+              </span>
             </h1>
           </div>
 
@@ -51,15 +54,20 @@ const ProfileLayout = () => {
                   to={item.path}
                   end={item.end}
                   className={({ isActive }) =>
-                    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all ${isActive
-                      ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold'
-                      : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-white'
+                    `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all ${
+                      isActive
+                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold'
+                        : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-white'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon className={`w-5 h-5 ${isActive ? 'text-amber-400' : 'text-zinc-500'}`} />
+                      <Icon
+                        className={`w-5 h-5 ${
+                          isActive ? 'text-amber-400' : 'text-zinc-500'
+                        }`}
+                      />
                       {item.label}
                     </>
                   )}
@@ -79,8 +87,12 @@ const ProfileLayout = () => {
                 className="w-9 h-9 rounded-full object-cover border border-amber-500/30 shrink-0"
               />
               <div className="overflow-hidden">
-                <p className="text-sm font-semibold text-white truncate">{user?.fullname || 'Jane Doe'}</p>
-                <p className="text-xs text-zinc-400 truncate">{user?.email || 'seller@codebox.com'}</p>
+                <p className="text-sm font-semibold text-white truncate">
+                  {user?.fullname || 'Jane Doe'}
+                </p>
+                <p className="text-xs text-zinc-400 truncate">
+                  {user?.email || 'seller@codebox.com'}
+                </p>
               </div>
             </div>
             <button
@@ -93,14 +105,22 @@ const ProfileLayout = () => {
           </div>
         </div>
       </aside>
-      <Link className='absolute right-10 top-5 text-xl rounded-lg h-7 w-10 flex justify-center items-center gap-2' to={'/'}>
-        <CircleArrowLeft size={36} />
-      </Link>
-      {/* MAIN CONTENT AREA */}
-      <main className="flex-1 p-6 md:p-12 flex justify-center items-start ">
 
+      {/* MAIN CONTENT AREA */}
+      <main className="flex-1 p-4 md:p-10 flex flex-col items-center">
+        {/* Top Action Bar (Clean Header for Go Back) */}
+        <div className="w-full max-w-4xl flex items-center justify-between mb-6">
+          <button
+            onClick={() => navigate('/')} // Or navigate(-1) to go to previous page in browser history
+            className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-amber-300/90 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/50 transition-all duration-200 active:scale-95 shadow-sm"
+          >
+            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 text-amber-400" />
+            <span>Go Back</span>
+          </button>
+        </div>
+
+        {/* Outlet Wrapper */}
         <div className="w-full max-w-4xl bg-[#14100b] border border-amber-950/30 rounded-2xl p-6 md:p-8 shadow-2xl">
-          {/* React Router Outlet renders matched child components here */}
           <Outlet />
         </div>
       </main>

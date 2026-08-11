@@ -6,15 +6,10 @@ import { useSeller } from '../feature/seller/hook/useSeller';
 import { useFeature } from '../feature/feature/hook/useFeature';
 import {
   Tag,
-  ExternalLink,
   Video,
   Image as ImageIcon,
   User,
-  ShoppingBag,
   ArrowRight,
-  Loader,
-  Store,
-  ShoppingCart
 } from 'lucide-react';
 import ProductLoader from '../components/loaders/ProductLoader';
 import Navbar from '../components/Navbar/Navbar';

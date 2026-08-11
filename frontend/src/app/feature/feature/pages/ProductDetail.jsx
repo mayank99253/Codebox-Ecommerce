@@ -99,13 +99,11 @@ export default function ProductDetailPage() {
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState('');
 
-  console.log(currentProduct)
-
   const mainInfo = currentProduct?.[0];
   const mediaInfo = currentProduct?.[1];
 
   // Check if active user is seller of this product
-  const isOwner = mainInfo?.seller?._id === seller._id
+  const isOwner = mainInfo?.seller?._id === seller?._id
 
   // Build gallery only once product data exists
   const galleryList = mainInfo
@@ -625,7 +623,7 @@ export default function ProductDetailPage() {
                         </div>
                       </div>
 
-                      {user._id === review.buyer._id && <button
+                      {user?._id === review?.buyer?._id && <button
                         onClick={() => handleDeleteProductReview(productId,review._id)}
                         className="text-zinc-500 hover:text-rose-400 p-1 rounded-md hover:bg-rose-500/10 transition-colors"
                         title="Delete Review"

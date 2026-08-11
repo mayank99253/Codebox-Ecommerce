@@ -3,6 +3,7 @@ import { setAllProducts, setAllProductsLoading, setCurrentProduct, setProductErr
 import { getAllProducts, getProductById, getSellerById } from "../service/feature.api.js"
 import { toast } from "react-hot-toast"
 import { useCallback } from "react"
+import { setOrderError } from "../../order/state/order.slice.js"
 
 export const useFeature = () => {
     const dispatch = useDispatch();
@@ -41,6 +42,7 @@ export const useFeature = () => {
           try {
             dispatch(setSellerLaoding(true));
             dispatch(setProductError(null));
+            dispatch(setOrderError(null));
             const data = await getSellerById(sellerId);
             dispatch(setSellerById(data.seller));
             dispatch(setSellerProducts([...data.products]));

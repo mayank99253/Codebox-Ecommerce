@@ -6,6 +6,7 @@ import { orderModel } from "../models/order.model.js";
 import { productModel } from "../models/product.model.js"
 import {packageModel} from "../models/package.model.js"
 import crypto from "crypto"
+import { purchaseHistoryModel } from "../models/purchaseHistory.model.js";
 
 export const createOrder = async (req, res) => {
   try {
@@ -105,9 +106,9 @@ export const verifyPayment = async (req, res) => {
       status: "paid",
       expiresAt: new Date(Date.now() + 6 * 30 * 24 * 60 * 60 * 1000) // ~6 months
     }, { returnDocument: 'after' }
-    );
+    ).populate('items.product', 'title')
 
-    if (!order) return errorHandle(res, 404, "Order Not Found");
+    if (!order || order.status !== "paid") return errorHandle(res, 404, "Order Not Found Or Not Found Yet");
 
     // remove the product from the package 
      await packageModel.updateOne(
@@ -115,6 +116,22 @@ export const verifyPayment = async (req, res) => {
       { $pull: { items: { product: { $in: order.items.map(i => i.product) } } } }
     );
 
+    console.log(order)
+        const historyDocs = order.items.map((item) => ({
+        buyer: order.buyer,
+        order: order._id,
+        product: item.product._id,
+        title: item.product.title,
+        price: item.price,
+        quantity: item.quantity,
+        amount: item.price * item.quantity,
+        currency: order.currency,
+        razorpayPaymentId: order.razorpayPaymentId,
+        purchasedAt: order.updatedAt, // jab status 'paid' hua tha
+    }));
+
+    // insertMany — ek hi DB call me saare items save honge (fast)
+    const savedHistory = await purchaseHistoryModel.insertMany(historyDocs);
     return res.status(200).json({
       success: true,
       message: "Payment verified successfully",
@@ -294,4 +311,3 @@ export const checkoutCart = async (req, res) => {
     return errorHandle(res, 500, 'Internal Server Error');
   }
 };
-
