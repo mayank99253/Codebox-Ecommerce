@@ -6,6 +6,6 @@ export const getPurchaseHistory = async () => {
         return res.data
     } catch (error) {
         console.error(error);
-        throw error(response?.error?.message || "Something went wrong")
+        throw new Error(error.response?.data?.message ?? "Something went wrong");
     }
 }

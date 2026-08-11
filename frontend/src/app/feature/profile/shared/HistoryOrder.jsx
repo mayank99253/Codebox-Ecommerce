@@ -153,10 +153,11 @@ const HistoryOrder = () => {
                     </div>
 
                     {/* View Details / Action Button */}
-                    <button className="mt-0 md:mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-300 hover:text-amber-100 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 rounded-lg transition-all">
-                      <Link to={'/track-orders'}>View Order</Link>
+                    
+                      <Link to={'/track-orders'}
+                      className="mt-0 md:mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-amber-300 hover:text-amber-100 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 rounded-lg transition-all">
+                        View Order</Link>
                       <ExternalLink className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 </div>
 

@@ -115,8 +115,6 @@ export const verifyPayment = async (req, res) => {
       { user: order.buyer },
       { $pull: { items: { product: { $in: order.items.map(i => i.product) } } } }
     );
-
-    console.log(order)
         const historyDocs = order.items.map((item) => ({
         buyer: order.buyer,
         order: order._id,

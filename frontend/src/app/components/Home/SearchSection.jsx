@@ -93,7 +93,7 @@ const SearchProductPage = () => {
                                     </div>
 
                                     {/* Category */}
-                                    {product.category && (
+                                    {product?.product?.category && (
                                         <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20 font-semibold mb-2">
                                             <Tag className="w-3 h-3" />
                                             {product?.product.category}

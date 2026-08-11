@@ -623,7 +623,7 @@ export default function ProductDetailPage() {
                         </div>
                       </div>
 
-                      {user?._id === review?.buyer?._id && <button
+                      {user?._id && review?.buyer?._id && user?._id === review?.buyer?._id && <button
                         onClick={() => handleDeleteProductReview(productId,review._id)}
                         className="text-zinc-500 hover:text-rose-400 p-1 rounded-md hover:bg-rose-500/10 transition-colors"
                         title="Delete Review"
