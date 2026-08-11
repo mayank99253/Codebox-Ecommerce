@@ -8,7 +8,6 @@ export const addProductReview = async (req, res) => {
     try {
         const { productId } = req.params;
         const buyerId = req.user._id;
-        const sellerId = req.seller._id;
         const { rating, comment } = req.body;
 
         if (comment.length > 1000) return errorHandle(res, 400, 'Comment is too long')
@@ -16,9 +15,6 @@ export const addProductReview = async (req, res) => {
 
         const product = await productModel.findById(productId);
         if (!product) return errorHandle(res, 404, "Product not found")
-
-
-        if(product.seller._id.toString() === sellerId.toString()) return errorHandle(res, 403 , "Seller Can't Comment on Own Product")
 
         if (!rating || rating < 1 || rating > 6) {
             return errorHandle(res, 400, "Rating must be between 1 and 5");

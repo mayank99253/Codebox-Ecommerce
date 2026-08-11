@@ -37,7 +37,7 @@ const StoreDetail = () => {
   // Use Redux data if available, otherwise fall back to dummy data
   const store = sellerById
   const products = sellerProducts?.length ? sellerProducts : [];
-  const isOwner = sellerId === seller._id
+  const isOwner = sellerId === seller?._id
 
   // Form & Reply local states
   const [showForm, setShowForm] = useState(false);

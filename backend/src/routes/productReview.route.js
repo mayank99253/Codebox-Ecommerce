@@ -5,10 +5,10 @@ import { protectedRoute } from "../middlewares/auth.middleware.js"
 
 export const productReviewRouter = express.Router()
 productReviewRouter.use(protectedRoute)
-productReviewRouter.use(sellerMiddleware)
-productReviewRouter.post('/add-review/:productId' , addProductReview)
 productReviewRouter.get('/get-review/:productId' , getAllProductReview)
 productReviewRouter.delete("/:productId/:reviewId", deleteProductReview);
+productReviewRouter.post('/add-review/:productId' , addProductReview)
 
+productReviewRouter.use(sellerMiddleware)
 
 productReviewRouter.post("/:productId/:reviewId/reply", replySellerToReview);

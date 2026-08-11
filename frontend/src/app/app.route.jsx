@@ -24,6 +24,7 @@ import UpdateProfile from "./feature/profile/shared/UpdateProfile";
 import TrackOrder from "./feature/order/pages/TrackOrder";
 import StoreDetail from "./feature/feature/pages/StoreDetail";
 import HistoryOrder from "./feature/profile/shared/HistoryOrder";
+import SearchSection from "./components/Home/SearchSection";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -41,6 +42,10 @@ export const router = (user, seller) => createBrowserRouter([
     {
         path: '/',
         element: user ? <Home /> : <Navigate to="/login" replace />
+    },
+    {
+        path: '/search-product',
+        element: user ? <SearchSection /> : <Navigate to="/login" replace />
     },
     {
         path: '/track-orders',

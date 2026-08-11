@@ -53,6 +53,7 @@ export const useOrder = () => {
 
             const razorpayObj = new window.Razorpay(options);
             razorpayObj.open();
+
         } catch (error) {
             toast.error(error.message)
             dispatch(setOrderError(error.message))

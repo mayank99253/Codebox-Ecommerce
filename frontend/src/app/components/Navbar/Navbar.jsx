@@ -2,11 +2,13 @@ import React from 'react'
 import Profile from '../../feature/profile/pages/profile'
 import { LayoutDashboard, ShoppingBag, ShoppingCart, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Moon } from 'lucide-react';
 import { useSelector } from 'react-redux';
+import SearchBar from '../Home/SearchBar';
 
 const Navbar = () => {
   const { seller } = useSelector((s) => s.seller)
+    const { allProductsLoading, allProducts, productLoading } = useSelector((s) => s.feature);
+  
   return (
     <nav className="w-full bg-[#0C0906] text-zinc-400 px-8 py-1 flex justify-between items-center text-sm font-sans">
       {/* Left side: Name & Title */}
@@ -14,6 +16,9 @@ const Navbar = () => {
         <span className="text-white font-semibold tracking-wide text-lg">CODEBOX</span>
         <span className="text-zinc-500 font-light text-xs">DIGITAL MARKETPLACE</span>
       </div>
+
+      {/* Search Section */}
+      <SearchBar/>
 
       {/* Right side: Navigation Links & Dark Mode Toggle */}
       <div className='flex gap-7'>
