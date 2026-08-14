@@ -37,8 +37,8 @@ const productSchema = new mongoose.Schema({
         default: '',
     },
     fileSize: {
-        type: String,
-        default: ''
+        type: Number,
+        default: 0
     },
     isProductUpload: {
         type: Boolean,

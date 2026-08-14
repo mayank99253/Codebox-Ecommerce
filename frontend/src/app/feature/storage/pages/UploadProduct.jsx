@@ -17,13 +17,11 @@ import { useSelector } from 'react-redux';
 import ProductLoader from '../../../components/loaders/ProductLoader';
 
 export default function UploadProduct({
-  errorMessage = '',
-  onRetry,
   maxSizeMB = 300,
 }) {
 
   const { handleSellerUpload } = useStorage()
-  const { uploadKeyLoading, uploadKeyError } = useSelector((s) => s.storage)
+  const { uploadKeyError } = useSelector((s) => s.storage)
   const { productId } = useParams()
   const navigate = useNavigate()
 
@@ -66,13 +64,17 @@ export default function UploadProduct({
     }
 
     // Validate type if in zip mode (drag and drop)
-    if (mode === 'zip' && filesArray.length === 1) {
-      const file = filesArray[0];
-      const isZip = file.name.endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed';
-      if (!isZip) {
-        setValidationError('Please upload a single .zip file or switch to folder upload mode.');
-        return;
-      }
+    if (filesArray.length > 1) {
+      setValidationError('Select a single .zip file. Multiple files are not supported.');
+      return;
+    }
+    const file = filesArray[0];
+    const isZip = file.name.toLowerCase().endsWith('.zip')
+      || file.type === 'application/zip'
+      || file.type === 'application/x-zip-compressed';
+    if (!isZip) {
+      setValidationError('Select a single .zip file.');
+      return;
     }
 
     setSelectedFiles(filesArray);
@@ -198,6 +200,16 @@ export default function UploadProduct({
           onDragLeave={handleDrag}
           onDrop={handleDrop}
           onClick={!hasFiles && !isUploading && !isSuccess ? triggerSelect : undefined}
+          role={!hasFiles && !isUploading && !isSuccess ? 'button' : undefined}
+          tabIndex={!hasFiles && !isUploading && !isSuccess ? 0 : undefined}
+          onKeyDown={(e) => {
+            if (hasFiles || isUploading || isSuccess) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              triggerSelect();
+            }
+          }}
+
           className={`relative rounded-xl border-2 border-dashed transition-all duration-200 p-8 text-center flex flex-col items-center justify-center min-h-[240px] ${dragActive
             ? 'border-amber-400 bg-amber-500/10 scale-[1.01]'
             : isError
@@ -322,18 +334,17 @@ export default function UploadProduct({
             <div className="mt-4 w-full p-3 bg-red-950/30 border border-red-500/30 rounded-lg text-left flex items-start justify-between gap-3 animate-in fade-in">
               <div className="flex items-start space-x-2 text-red-400 text-xs">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorMessage || 'An error occurred during upload. Please try again.'}</span>
+                <span>{uploadKeyError || 'An error occurred during upload. Please try again.'}</span>
               </div>
-              {onRetry && (
+              
                 <button
                   type="button"
-                  onClick={onRetry}
+                  onClick={handleStartUpload}
                   className="flex items-center space-x-1 text-xs font-semibold text-amber-400 hover:text-amber-300 shrink-0 border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 px-2 py-1 rounded transition-colors"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Retry</span>
                 </button>
-              )}
             </div>
           )}
         </div>
@@ -341,9 +352,9 @@ export default function UploadProduct({
         {/* Footer info */}
         <div className="mt-4 flex flex-col gap-5 items-center justify-between text-[11px] text-neutral-400 px-1 font-mono">
           <p className="text-[10px] text-amber-500/70 mt-2 px-1">
-            ⚠️ node_modules folder zip mein include mat karo — buyer khud npm install karega.
+            ⚠️ Do not include the node_modules folder in the zip. The buyer runs npm install.
           </p>
-          <div className="flex gap-30 items-center space-x-1.5">
+          <div className="flex gap-6 items-center">
             <div className='flex'>
               <FileText className="w-3.5 h-3.5 text-amber-500/60" />
               <span>Max package size: {maxSizeMB}MB</span>

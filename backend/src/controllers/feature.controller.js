@@ -56,7 +56,7 @@ export const getSellerById = async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(sellerId)) return errorHandle(res, 400, 'Invalid Seller ID');
         const seller = await sellerModel.findById(sellerId)
         if (!seller) return errorHandle(res, 404, 'Seller Not Found');
-        const products = await productModel.find({ seller: sellerId, hasVariants: true }).select('title description price category coverImage')
+        const products = await productModel.find({ seller: sellerId, hasVariants: true , isProductUpload : true}).select('title description price category coverImage')
 
         return res.status(200).json({
             message: "Fetching Seller Product Successfully",

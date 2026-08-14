@@ -4,10 +4,8 @@ import { AxiosInstance } from '../../../lib/axios.js'
 export const getUploadUrl = async (fileName, contentType) => {
     try {
         const res = await AxiosInstance.post('/storage/v1/upload-product', { fileName, contentType });
-        console.log(res.data)
         return res.data
     } catch (error) {
-        console.error(error)
         throw new Error(error?.response?.data?.message || "Failed To Upload Product Folder")
     }
 }

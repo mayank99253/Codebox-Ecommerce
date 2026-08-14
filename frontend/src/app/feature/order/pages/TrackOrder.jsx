@@ -155,7 +155,7 @@ export default function TrackOrderPage() {
                           )}
 
                           {/* Individual Download Button per product */}
-                          {order.status === 'paid' && (
+                          {order.status === 'paid' && product?._id && (
                             <button
                               onClick={() => handleDownloadOrderProduct(product?._id)}
                               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-neutral-900 bg-emerald-400 hover:bg-emerald-300 active:bg-emerald-500 rounded-lg transition-colors shadow-md ml-auto"

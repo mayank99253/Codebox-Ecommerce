@@ -14,6 +14,7 @@ export const generateUploadUrl = async (key, contentType) => {
         return signedUrl;
     } catch (error) {
         console.error(error);
+        throw error
     }
 }
 

@@ -188,7 +188,7 @@ export default function MyProducts() {
                                                     </button>
 
                                                     {openDropdownId === productId && (
-                                                        <div className="absolute right-6 mt-1 w-44  bg-[#16120e] rounded-xl shadow-2xl border border-amber-900/30 z-100 py-1 text-left">
+                                                        <div className="absolute right-6 mt-1 w-44  bg-[#16120e] rounded-xl shadow-2xl border border-amber-900/30 z-{100} py-1 text-left">
                                                             {/* Add Variants */}
                                                             <Link
                                                                 to={`/dashboard/add-variants/${productId}`}
