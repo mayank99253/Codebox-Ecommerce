@@ -32,7 +32,8 @@ export const getDownloadUrl = async (req, res) => {
     try {
         const { productId } = req.body;
         const userId = req.user._id;
-        if (!productId) return errorHandle(res, 400, 'Product ID Required');
+        if (!mongoose.Types.ObjectId.isValid(productId)) return errorHandle(res, 400, 'Invalid Product ID');
+
         const order = await orderModel.findOne({
             buyer: userId,
             "items.product": productId,
@@ -85,7 +86,7 @@ export const attachFilesToProduct = async (req, res) => {
         await product.save()
 
         return res.status(200).json({
-            message: "Product Folder/File Attacted Successfully",
+            message: "Product Folder/File Attached Successfully",
             success: true
         })
 
