@@ -18,7 +18,7 @@ const productSchema = new mongoose.Schema({
         amount: {
             type: Number,
             required: true,
-            min : [0 , 'Amount Can Not Be Nagative']
+            min: [0, 'Amount Can Not Be Nagative']
         },
         currency: {
             type: String,
@@ -28,14 +28,26 @@ const productSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        enum: ['Full Stack', 'Frontend', 'Backend',"Other"],
+        enum: ['Full Stack', 'Frontend', 'Backend', "Other"],
         default: 'Other'
     },
-    hasVariants : { type: Boolean, default: false },
+    hasVariants: { type: Boolean, default: false },
+    fileKey: {
+        type: String,
+        default: '',
+    },
+    fileSize: {
+        type: Number,
+        default: 0
+    },
+    isProductUpload: {
+        type: Boolean,
+        default: false
+    },
     coverImage: {
         type: String,
         required: true
     }
-} ,{timestamps: true});
+}, { timestamps: true });
 
 export const productModel = mongoose.model('product', productSchema)

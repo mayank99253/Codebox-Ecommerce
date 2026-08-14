@@ -25,6 +25,7 @@ import TrackOrder from "./feature/order/pages/TrackOrder";
 import StoreDetail from "./feature/feature/pages/StoreDetail";
 import HistoryOrder from "./feature/profile/shared/HistoryOrder";
 import SearchSection from "./components/Home/SearchSection";
+import UploadProduct from "./feature/storage/pages/UploadProduct";
 
 export const router = (user, seller) => createBrowserRouter([
     {
@@ -82,6 +83,7 @@ export const router = (user, seller) => createBrowserRouter([
             { path: 'products', element: <MyProducts /> },
             { path: 'add-variants/:productId', element: <AddVariants /> },
             { path: 'edit-details/:productId', element: <EditProduct /> },
+            { path: 'upload-product/:productId', element: <UploadProduct /> },
             { path: 'orders', element: <Orders /> },
             { path: 'analytics', element: <Analytics /> },
             { path: 'settings', element: <Settings /> },

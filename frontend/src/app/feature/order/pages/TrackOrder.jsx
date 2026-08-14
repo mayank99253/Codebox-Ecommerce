@@ -4,10 +4,12 @@ import { ArrowLeft, IndianRupee, Download } from "lucide-react";
 import { useSelector } from 'react-redux';
 import { useOrder } from '../hook/useOrder';
 import ProductLoader from "../../../components/loaders/ProductLoader";
+import { useStorage } from '../../storage/hook/useStorage';
 
 export default function TrackOrderPage() {
   const { getAllOrders, getAllOrdersLoading } = useSelector((s) => s.order);
   const { handleGetAllOrders } = useOrder();
+  const {handleGetDownloadUrl} = useStorage()
 
   useEffect(() => {
     handleGetAllOrders();
@@ -28,15 +30,9 @@ export default function TrackOrderPage() {
   };
 
   // Handler to download an individual product
-  const handleDownloadProduct = (product) => {
+  const handleDownloadOrderProduct = async (productId) => {
     // Priority: use explicit downloadUrl if available, otherwise trigger download API by productId
-    if (product.downloadUrl) {
-      window.open(product.downloadUrl, '_blank');
-    } else {
-      console.log(`Downloading resource for product ID: ${product._id}`);
-      // TODO: Call your download API or endpoint here
-      // Example: window.open(`/api/v1/products/download/${product._id}`, '_blank');
-    }
+    await handleGetDownloadUrl(productId)
   };
 
   if (getAllOrdersLoading) return <ProductLoader />;
@@ -93,14 +89,12 @@ export default function TrackOrderPage() {
                   </p>
                 </div>
                 <div>
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                    order.status === 'paid' 
-                      ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/50' 
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${order.status === 'paid'
+                      ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/50'
                       : (order.status === 'created' ? 'bg-yellow-950/80 text-amber-300 border border-yellow-800/50' : "bg-red-950/80 text-red-400 border border-red-800/50")
-                  }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${
-                      order.status === 'paid' ? 'bg-emerald-400' : (order.status === 'created' ? 'bg-yellow-400' : "bg-red-500")
-                    } mr-2 animate-pulse`}></span>
+                    }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${order.status === 'paid' ? 'bg-emerald-400' : (order.status === 'created' ? 'bg-yellow-400' : "bg-red-500")
+                      } mr-2 animate-pulse`}></span>
                     {order.status === "paid" ? "Paid" : (order.status === 'created' ? 'Pending' : 'Failed')}
                   </span>
                 </div>
@@ -161,9 +155,9 @@ export default function TrackOrderPage() {
                           )}
 
                           {/* Individual Download Button per product */}
-                          {order.status === 'paid' && (
+                          {order.status === 'paid' && product?._id && (
                             <button
-                              onClick={() => handleDownloadProduct(product)}
+                              onClick={() => handleDownloadOrderProduct(product?._id)}
                               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-neutral-900 bg-emerald-400 hover:bg-emerald-300 active:bg-emerald-500 rounded-lg transition-colors shadow-md ml-auto"
                             >
                               <Download size={14} />

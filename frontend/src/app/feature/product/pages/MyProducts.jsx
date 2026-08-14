@@ -9,6 +9,7 @@ import {
     Layers,
     Code2,
     IndianRupee,
+    Upload,
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { useProduct } from '../hook/useProduct';
@@ -155,7 +156,7 @@ export default function MyProducts() {
 
                                             {/* Price */}
                                             <td className="px-6 py-4 font-bold text-amber-100 flex justify-center mt-2 items-center">
-                                               {product.price?.currency === 'INR' ? <IndianRupee size={16} /> : ""} {product.price?.amount}
+                                                {product.price?.currency === 'INR' ? <IndianRupee size={16} /> : ""} {product.price?.amount}
                                             </td>
 
                                             {/* Sales Count */}
@@ -177,7 +178,7 @@ export default function MyProducts() {
                                             </td>
 
                                             {/* Action Menu Dropdown */}
-                                            <td className="px-6 py-4 text-right relative z-50">
+                                            <td className="px-6 py-4 text-right relative">
                                                 <div className="inline-block text-left action-menu-container">
                                                     <button
                                                         onClick={() => toggleDropdown(productId)}
@@ -187,16 +188,7 @@ export default function MyProducts() {
                                                     </button>
 
                                                     {openDropdownId === productId && (
-                                                        <div className="absolute right-6 mt-1 w-44  bg-[#16120e] rounded-xl shadow-2xl border border-amber-900/30 z-50 py-1 text-left">
-                                                            {/* Edit Product */}
-                                                            <Link
-                                                                to={`/dashboard/edit-details/${productId}`}
-                                                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-amber-200/70 hover:bg-amber-500/10 hover:text-amber-100 transition-colors"
-                                                            >
-                                                                <Edit className="w-3.5 h-3.5" />
-                                                                Edit Product
-                                                            </Link>
-
+                                                        <div className="absolute right-6 mt-1 w-44 bg-[#16120e] rounded-xl shadow-2xl border border-amber-900/30 z-[100] py-1 text-left">
                                                             {/* Add Variants */}
                                                             <Link
                                                                 to={`/dashboard/add-variants/${productId}`}
@@ -204,6 +196,23 @@ export default function MyProducts() {
                                                             >
                                                                 <Layers className="w-3.5 h-3.5" />
                                                                 Add Variants
+                                                            </Link>
+
+                                                            <Link
+                                                                to={`/dashboard/upload-product/${productId}`}
+                                                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-amber-200/70 hover:bg-amber-500/10 hover:text-amber-100 transition-colors"
+                                                            >
+                                                                <Upload className="w-3.5 h-3.5" />
+                                                                Upload Product file/folder
+                                                            </Link>
+
+                                                            {/* Edit Product */}
+                                                            <Link
+                                                                to={`/dashboard/edit-details/${productId}`}
+                                                                className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-amber-200/70 hover:bg-amber-500/10 hover:text-amber-100 transition-colors"
+                                                            >
+                                                                <Edit className="w-3.5 h-3.5" />
+                                                                Edit Product
                                                             </Link>
 
                                                             {/* Delete Product */}
