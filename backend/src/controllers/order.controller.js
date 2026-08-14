@@ -115,8 +115,6 @@ export const verifyPayment = async (req, res) => {
       { user: order.buyer },
       { $pull: { items: { product: { $in: order.items.map(i => i.product) } } } }
     );
-
-    console.log(order)
         const historyDocs = order.items.map((item) => ({
         buyer: order.buyer,
         order: order._id,
@@ -191,7 +189,7 @@ export const getAllOrders = async (req, res) => {
       buyer: userId
     }).populate({
       path: 'items.product',
-      select: 'price title description coverImage',
+      select: 'price title description coverImage fileKey',
       populate: {
         path: 'seller',
         select: 'brandName profileImage description'

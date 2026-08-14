@@ -68,7 +68,7 @@ const SearchBar = () => {
           }}
           onFocus={() => setIsOpen(true)}
           placeholder="Search products, categories..."
-          className="w-full border border-white/40 text-amber-50 placeholder-amber-200/40 text-sm rounded-xl pl-10 pr-10 py-2.5 focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/30 transition-all"
+          className="w-full border border-white/40 text-amber-50 placeholder-white/40 text-sm rounded-xl pl-10 pr-10 py-2.5 focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/30 transition-all"
         />
         <Search className="w-4 h-4 text-white/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
 
@@ -85,7 +85,7 @@ const SearchBar = () => {
 
       {/* Instant Search Results Preview Dropdown */}
       {isOpen && searchTerm.trim() && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-[#14100b] border border-amber-950/50 rounded-xl shadow-2xl overflow-hidden z-50 divide-y divide-white/5">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-[#14100b] border border-/50 rounded-xl shadow-2xl overflow-hidden z-50 divide-y divide-white/5">
           {filteredProducts.length > 0 ? (
             <>
               <div className="p-2 space-y-1">
